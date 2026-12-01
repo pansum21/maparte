@@ -216,6 +216,7 @@ export default function AppShell() {
   }, []);
   const { state, dispatch, undo, redo, canUndo, canRedo } = usePosterContext();
   const [undoFeedback, setUndoFeedback] = useState<string | null>(null);
+  const undoToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { exportPoster } = useExport();
 
   useEffect(() => {
@@ -228,8 +229,23 @@ export default function AppShell() {
   }, [exportPoster, dispatch, state]);
 
   const showUndoFeedback = useCallback((msg: string) => {
+    if (undoToastTimerRef.current) {
+      clearTimeout(undoToastTimerRef.current);
+    }
     setUndoFeedback(msg);
-    setTimeout(() => setUndoFeedback(null), 1500);
+    undoToastTimerRef.current = setTimeout(() => {
+      setUndoFeedback(null);
+      undoToastTimerRef.current = null;
+    }, 1500);
+  }, []);
+
+  // Clean up toast timer on unmount.
+  useEffect(() => {
+    return () => {
+      if (undoToastTimerRef.current) {
+        clearTimeout(undoToastTimerRef.current);
+      }
+    };
   }, []);
 
   const handleUndo = useCallback(() => {

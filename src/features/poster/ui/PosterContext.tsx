@@ -404,6 +404,7 @@ interface HistoryState {
   past: PosterState[];
   present: PosterState;
   future: PosterState[];
+  lastAction: { type: string; field?: string } | null;
 }
 
 const MAX_HISTORY = 50;
@@ -419,6 +420,7 @@ function historyReducer(
       past: state.past.slice(0, -1),
       present: previous,
       future: [state.present, ...state.future],
+      lastAction: null,
     };
   }
   if (action.type === "REDO") {
@@ -428,19 +430,40 @@ function historyReducer(
       past: [...state.past, state.present],
       present: next,
       future: state.future.slice(1),
+      lastAction: null,
     };
   }
   const nextPresent = posterReducer(state.present, action);
   if (nextPresent === state.present) return state;
 
   if (!TRACK_HISTORY.has(action.type)) {
-    return { ...state, present: nextPresent };
+    return { ...state, present: nextPresent, lastAction: null };
+  }
+
+  // Debounce consecutive SET_FIELD actions for the same field:
+  // merge them into a single undo step instead of one per keystroke.
+  const isSameFieldEdit =
+    action.type === "SET_FIELD" &&
+    state.lastAction?.type === "SET_FIELD" &&
+    state.lastAction?.field === action.name;
+
+  if (isSameFieldEdit) {
+    // Don't push to past; just update present (merges into previous step)
+    return {
+      ...state,
+      present: nextPresent,
+      lastAction: { type: action.type, field: action.name },
+    };
   }
 
   return {
     past: [...state.past.slice(-(MAX_HISTORY - 1)), state.present],
     present: nextPresent,
     future: [],
+    lastAction: {
+      type: action.type,
+      field: action.type === "SET_FIELD" ? action.name : undefined,
+    },
   };
 }
 
@@ -449,6 +472,7 @@ export function PosterProvider({ children }: { children: ReactNode }) {
     past: [],
     present: INITIAL_STATE,
     future: [],
+    lastAction: null,
   });
 
   const state = history.present;
