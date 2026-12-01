@@ -249,20 +249,33 @@ export default function AppShell() {
   }, []);
 
   const handleUndo = useCallback(() => {
+    if (!canUndo) return;
     undo();
     showUndoFeedback("Undone");
-  }, [undo, showUndoFeedback]);
+  }, [undo, canUndo, showUndoFeedback]);
 
   const handleRedo = useCallback(() => {
+    if (!canRedo) return;
     redo();
     showUndoFeedback("Redone");
-  }, [redo, showUndoFeedback]);
+  }, [redo, canRedo, showUndoFeedback]);
 
   // Keyboard shortcuts for undo/redo.
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;
       if (!mod) return;
+      // Don't override native undo/redo in text inputs.
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
       if (e.key === "z" && !e.shiftKey) {
         e.preventDefault();
         handleUndo();

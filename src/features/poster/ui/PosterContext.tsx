@@ -388,9 +388,12 @@ const TRACK_HISTORY = new Set([
   "UPDATE_MARKER",
   "REMOVE_MARKER",
   "CLEAR_MARKERS",
+  "RESET_MARKER_DEFAULTS",
   "ADD_CUSTOM_MARKER_ICON",
   "REMOVE_CUSTOM_MARKER_ICON",
   "CLEAR_CUSTOM_MARKER_ICONS",
+  "SET_MARKER_DEFAULTS",
+  "SET_ROUTE_DEFAULTS",
   "ADD_ROUTE",
   "UPDATE_ROUTE",
   "REMOVE_ROUTE",
@@ -435,6 +438,15 @@ function historyReducer(
   }
   const nextPresent = posterReducer(state.present, action);
   if (nextPresent === state.present) return state;
+
+  // Don't track default changes that only update defaults for future items
+  // (not existing markers/routes) — these are triggered by theme changes.
+  if (action.type === "SET_MARKER_DEFAULTS" && !action.applyToMarkers) {
+    return { ...state, present: nextPresent, lastAction: null };
+  }
+  if (action.type === "SET_ROUTE_DEFAULTS" && !action.applyToRoutes) {
+    return { ...state, present: nextPresent, lastAction: null };
+  }
 
   if (!TRACK_HISTORY.has(action.type)) {
     return { ...state, present: nextPresent, lastAction: null };
