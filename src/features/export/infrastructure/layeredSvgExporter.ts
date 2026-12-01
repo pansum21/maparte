@@ -101,6 +101,56 @@ function renderMapCanvasToDataUrl(
   return layerCanvas.toDataURL("image/png");
 }
 
+/**
+ * Collects the rendered features of the whole poster window in one query and
+ * groups them by layer.
+ *
+ * Querying layer by layer was slow enough (one full-canvas pass per layer, ~25
+ * of them) that the export stalled for minutes, and a map that had not painted
+ * yet answered every one of those passes with an empty list — which silently
+ * turned the whole map into a single bitmap. That bitmap is exactly what a
+ * reader sees as blur when they zoom into the PDF. One query, retried while it
+ * is still empty, keeps the map as vector geometry.
+ */
+async function queryFeaturesByLayer(
+  map: MaplibreMap,
+  bounds: [[number, number], [number, number]],
+  layerIds: string[],
+  timeoutMs = 30_000,
+): Promise<Map<string, any[]>> {
+  const deadline = performance.now() + timeoutMs;
+  const options = layerIds.length > 0 ? { layers: layerIds } : undefined;
+
+  for (;;) {
+    let features: any[] = [];
+    try {
+      features = map.queryRenderedFeatures(bounds, options);
+    } catch {
+      try {
+        features = map.queryRenderedFeatures(options);
+      } catch {
+        features = [];
+      }
+    }
+
+    if (features.length > 0) {
+      const byLayer = new Map<string, any[]>();
+      for (const feature of features) {
+        const id = feature?.layer?.id;
+        if (!id) continue;
+        const bucket = byLayer.get(id);
+        if (bucket) bucket.push(feature);
+        else byLayer.set(id, [feature]);
+      }
+      if (byLayer.size > 0) return byLayer;
+    }
+
+    if (performance.now() >= deadline) return new Map();
+    if (typeof map.triggerRepaint === "function") map.triggerRepaint();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  }
+}
+
 function sanitizeLayerId(id: string): string {
   return id.replace(/[^a-zA-Z0-9_-]/g, "-");
 }
@@ -325,6 +375,24 @@ export async function createLayeredSvgBlobFromMap({
     const exportStyle = exportMap.getStyle();
     const layerDefs = exportStyle.layers ?? [];
 
+    // One query for the whole window, grouped by layer. Only the layers that
+    // become path geometry are asked for: symbol layers cost a full label
+    // layout pass and none of their output is used here.
+    const vectorLayerIds = layerDefs
+      .filter((layer) => layer.type === "fill" || layer.type === "line")
+      .map((layer) => layer.id);
+
+    // It also waits for the offscreen map to paint, so an unready map is never
+    // read as an empty one.
+    const featuresByLayer = await queryFeaturesByLayer(
+      exportMap,
+      [
+        [0, 0],
+        [renderWidth, renderHeight],
+      ],
+      vectorLayerIds,
+    );
+
     let vectorLayersSvg = "";
     let totalVectorElements = 0;
 
@@ -339,24 +407,8 @@ export async function createLayeredSvgBlobFromMap({
       if (layer.minzoom !== undefined && currentZoom < layer.minzoom) continue;
       if (layer.maxzoom !== undefined && currentZoom >= layer.maxzoom) continue;
 
-      let features: any[] = [];
-      try {
-        features = exportMap.queryRenderedFeatures(
-          [
-            [0, 0],
-            [renderWidth, renderHeight],
-          ],
-          { layers: [layer.id] },
-        );
-      } catch {
-        try {
-          features = exportMap.queryRenderedFeatures({ layers: [layer.id] });
-        } catch {
-          features = [];
-        }
-      }
-
-      if (!features || features.length === 0) continue;
+      const features = featuresByLayer.get(layer.id) ?? [];
+      if (features.length === 0) continue;
 
       const pathChunks: string[] = [];
       for (const feat of features) {
@@ -426,12 +478,24 @@ export async function createLayeredSvgBlobFromMap({
         const strokeW = Math.max(0.4, w * scaleFactor);
         vectorLayersSvg += `<g id="map-layer-${layerIdSanitized}">\n  <path d="${combinedD}" fill="none" stroke="${roadColor}" stroke-width="${strokeW.toFixed(2)}" stroke-opacity="${roadOpacity}" stroke-linecap="round" stroke-linejoin="round" />\n</g>\n`;
       } else {
-        // Fallback for custom layers
-        const fillProp = exportMap.getPaintProperty(layer.id, "fill-color");
-        if (fillProp && typeof fillProp === "string") {
+        // Fallback for custom layers. MapLibre throws when asked for a paint
+        // property the layer type does not declare — a fill-color lookup on a
+        // line layer aborts the whole vector map — so only ask for the property
+        // this layer can actually have, and keep the theme colour otherwise.
+        let fillProp: unknown;
+        let lineProp: unknown;
+        try {
+          if (layer.type === "fill") {
+            fillProp = exportMap.getPaintProperty(layer.id, "fill-color");
+          } else if (layer.type === "line") {
+            lineProp = exportMap.getPaintProperty(layer.id, "line-color");
+          }
+        } catch {
+          // Keep the theme colours below.
+        }
+        if (typeof fillProp === "string") {
           vectorLayersSvg += `<g id="map-layer-${layerIdSanitized}">\n  <path d="${combinedD}" fill="${fillProp}" />\n</g>\n`;
         } else {
-          const lineProp = exportMap.getPaintProperty(layer.id, "line-color");
           const strokeColor = typeof lineProp === "string" ? lineProp : theme.map.roads.minor_mid;
           vectorLayersSvg += `<g id="map-layer-${layerIdSanitized}">\n  <path d="${combinedD}" fill="none" stroke="${strokeColor}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />\n</g>\n`;
         }
