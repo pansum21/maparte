@@ -325,9 +325,6 @@ export default function MaparteScrollLanding() {
 
       {/* ------------------------------------------------------------ hero */}
       <section className="hero" id="top" ref={heroRef}>
-        <div className="hero__map" aria-hidden="true">
-          <CityMap data={HERO_CITY} palette={PALETTES.paper} />
-        </div>
         <div className="hero__grid" aria-hidden="true" />
         <div className="hero__veil" aria-hidden="true" />
         <div className="hero__spot" aria-hidden="true" />

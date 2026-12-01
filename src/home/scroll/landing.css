@@ -310,27 +310,6 @@
   overflow: hidden;
   isolation: isolate;
 }
-#maparte-landing .hero__map {
-  display: none;
-  position: absolute;
-  inset: -10% -8% -12%;
-  z-index: 0;
-  opacity: calc(1 - var(--hp, 0) * 0.55);
-  transform: scale(calc(1 + var(--hp, 0) * 0.14));
-  transform-origin: 50% 40%;
-  -webkit-mask-image: radial-gradient(
-    ellipse 62% 58% at 52% 44%,
-    #000 26%,
-    rgba(0, 0, 0, 0.55) 62%,
-    transparent 85%
-  );
-  mask-image: radial-gradient(
-    ellipse 62% 58% at 52% 44%,
-    #000 26%,
-    rgba(0, 0, 0, 0.55) 62%,
-    transparent 85%
-  );
-}
 #maparte-landing .hero__veil {
   position: absolute;
   inset: 0;
