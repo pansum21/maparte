@@ -266,4 +266,13 @@
     letter-spacing: 0.015em;
     overflow-wrap: anywhere;
   }
+
+  /* The delete button covers the card's bottom-right corner (30px wide, 7px
+     inset). This rule's right: 5px outranks the custom-card gutter in
+     forms.css, so custom theme names ran underneath the button; 41px keeps the
+     button plus a 4px gap out of the name's box, and the two-line clamp
+     ellipsizes whatever no longer fits. */
+  .desktop-settings-slide .theme-card-list > .theme-card-item--custom > .theme-card .theme-card-name {
+    right: 41px;
+  }
 }

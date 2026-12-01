@@ -1546,7 +1546,8 @@ button.color-editor-target:focus-visible {
 
 .theme-card-item { position: relative; min-width: 0; }
 .theme-card-item .theme-card { display: block; }
-.theme-card-item--custom .theme-card-name { right: 38px; }
+/* 30px delete button + its 7px inset + a 4px gap. */
+.theme-card-item--custom .theme-card-name { right: 41px; }
 
 .theme-card-delete-btn {
   position: absolute;
