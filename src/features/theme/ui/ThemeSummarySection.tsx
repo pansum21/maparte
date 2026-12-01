@@ -83,7 +83,7 @@ export default function ThemeSummarySection({
 
       {visibleThemes.length ? (
         <div
-          className="theme-card-list card-scroll-list"
+          className={`theme-card-list card-scroll-list${activeGroup === "yours" ? " theme-card-list--custom" : ""}`}
           role="list"
           aria-label={activeGroup === "maparte" ? "MAPARTE themes" : "Your themes"}
           ref={listRef}
