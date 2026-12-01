@@ -738,6 +738,8 @@ export default function MaparteScrollLanding() {
       {/* ------------------------------------------------------------ footer */}
       <footer className="footer">
         <p className="footer__tagline">map it make it yours</p>
+        <p className="footer__credit">map data &copy; OpenStreetMap contributors</p>
+        <a className="footer__editor" href="/?editor=true">Open editor &rarr;</a>
       </footer>
     </div>
   );
