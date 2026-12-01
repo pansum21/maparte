@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import CityMap, { PALETTES } from "./CityMap";
 import { getOsm } from "./osm";
 import Poster from "./Poster";
@@ -84,23 +84,6 @@ const Corners = () => (
 /* ------------------------------------------------------------------ page */
 
 export default function MaparteScrollLanding() {
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
-    };
-    const onResize = () => {
-      if (window.innerWidth > 900) setMenuOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("resize", onResize);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("resize", onResize);
-    };
-  }, [menuOpen]);
   const heroRef = useRef<HTMLElement>(null);
   const coordsRef = useRef<HTMLSpanElement>(null);
 
