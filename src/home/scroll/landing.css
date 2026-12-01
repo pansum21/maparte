@@ -311,6 +311,7 @@
   isolation: isolate;
 }
 #maparte-landing .hero__map {
+  display: none;
   position: absolute;
   inset: -10% -8% -12%;
   z-index: 0;
@@ -2347,4 +2348,19 @@
     max-height: none !important;
     overflow: visible !important;
   }
+}
+
+#maparte-landing .nav__tagline {
+  margin-left: auto;
+  font: 500 10.5px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+#maparte-landing .footer__tagline {
+  font: 500 10.5px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(245, 239, 226, 0.62);
+  text-align: center;
 }

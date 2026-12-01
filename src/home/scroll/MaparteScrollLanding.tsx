@@ -320,51 +320,7 @@ export default function MaparteScrollLanding() {
           <Mark />
           Maparte
         </a>
-        <nav className="nav__links" aria-label="Sections">
-          <a href="#maps">Map gallery</a>
-          <a href="#themes">Themes</a>
-          <a href="#layouts">Layouts</a>
-          <a href="#borders">Borders</a>
-          <a href="#presets">Presets</a>
-          <a href="/blog">Blog</a>
-        </nav>
-        <button
-          className="nav__menu"
-          type="button"
-          aria-expanded={menuOpen}
-          aria-controls="nav-drawer"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <span aria-hidden="true" />
-          <span aria-hidden="true" />
-        </button>
-        <a className="nav__cta" href="/?editor=true">
-          Open editor <span aria-hidden="true">↗</span>
-        </a>
-        <span className="nav__progress" aria-hidden="true" />
-        {menuOpen && (
-          <nav className="nav__drawer" id="nav-drawer" aria-label="Sections">
-            <a href="#maps" onClick={() => setMenuOpen(false)}>
-              Map gallery
-            </a>
-            <a href="#themes" onClick={() => setMenuOpen(false)}>
-              Themes
-            </a>
-            <a href="#layouts" onClick={() => setMenuOpen(false)}>
-              Layouts
-            </a>
-            <a href="#borders" onClick={() => setMenuOpen(false)}>
-              Borders
-            </a>
-            <a href="#presets" onClick={() => setMenuOpen(false)}>
-              Presets
-            </a>
-            <a href="/blog" onClick={() => setMenuOpen(false)}>
-              Blog
-            </a>
-          </nav>
-        )}
+        <span className="nav__tagline">map it make it yours</span>
       </header>
 
       {/* ------------------------------------------------------------ hero */}
@@ -781,25 +737,7 @@ export default function MaparteScrollLanding() {
 
       {/* ------------------------------------------------------------ footer */}
       <footer className="footer">
-        <div className="footer__row">
-          <p className="footer__mark">MAPARTE</p>
-          <nav className="footer__links" aria-label="Footer">
-            <a href="#maps">Map gallery</a>
-            <a href="#themes">Themes</a>
-            <a href="#layouts">Layouts</a>
-            <a href="#borders">Borders</a>
-            <a href="#presets">Presets</a>
-            <a href="#features">Features</a>
-            <a href="#tools">Everything</a>
-            <a href="#how">How it works</a>
-            <a href="#export">Editor</a>
-            <a href="/blog">Blog</a>
-          </nav>
-        </div>
-        <div className="footer__bottom">
-          <span>© 2026 Maparte — map data © OpenStreetMap contributors</span>
-          <span>Vector tiles by OpenFreeMap · baked at build time</span>
-        </div>
+        <p className="footer__tagline">map it make it yours</p>
       </footer>
     </div>
   );
