@@ -4,11 +4,19 @@ import SocialLinkGroup from "@/shared/ui/SocialLinkGroup";
 interface GeneralHeaderProps {
   onAboutOpen: () => void;
   onCinemaToggle?: () => void;
+  onUndo?: () => void;
+  onRedo?: () => void;
+  canUndo?: boolean;
+  canRedo?: boolean;
 }
 
 export default function GeneralHeader({
   onAboutOpen,
   onCinemaToggle,
+  onUndo,
+  onRedo,
+  canUndo = false,
+  canRedo = false,
 }: GeneralHeaderProps) {
   return (
     <header className="general-header">
@@ -38,6 +46,28 @@ export default function GeneralHeader({
       </div>
 
       <div className="general-header-actions">
+        <button
+          type="button"
+          className="general-header-text-btn"
+          onClick={onUndo}
+          disabled={!canUndo}
+          aria-label="Undo (Ctrl+Z)"
+          title="Undo (Ctrl+Z)"
+          style={{ opacity: canUndo ? 1 : 0.4 }}
+        >
+          <span className="general-header-btn-label">↩ Undo</span>
+        </button>
+        <button
+          type="button"
+          className="general-header-text-btn"
+          onClick={onRedo}
+          disabled={!canRedo}
+          aria-label="Redo (Ctrl+Shift+Z)"
+          title="Redo (Ctrl+Shift+Z)"
+          style={{ opacity: canRedo ? 1 : 0.4 }}
+        >
+          <span className="general-header-btn-label">↪ Redo</span>
+        </button>
         <SocialLinkGroup variant="header" />
 
         <button

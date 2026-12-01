@@ -214,7 +214,7 @@ export default function AppShell() {
   useEffect(() => {
     initBackdropThemeFromStorage();
   }, []);
-  const { state, dispatch } = usePosterContext();
+  const { state, dispatch, undo, redo, canUndo, canRedo } = usePosterContext();
   const { exportPoster } = useExport();
 
   useEffect(() => {
@@ -225,6 +225,23 @@ export default function AppShell() {
       (window as any).enablePosterLayout = () => setIsPosterLayoutOpen(true);
     }
   }, [exportPoster, dispatch, state]);
+
+  // Keyboard shortcuts for undo/redo.
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      const mod = e.ctrlKey || e.metaKey;
+      if (!mod) return;
+      if (e.key === "z" && !e.shiftKey) {
+        e.preventDefault();
+        undo();
+      } else if ((e.key === "z" && e.shiftKey) || e.key === "y") {
+        e.preventDefault();
+        redo();
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [undo, redo]);
 
   // Fire once-per-session analytics on load (app_open).
   useSessionAnalytics();
@@ -707,6 +724,10 @@ export default function AppShell() {
           setAboutOpen(true);
         }}
         onCinemaToggle={() => handleToggleCinema(true)}
+        onUndo={undo}
+        onRedo={redo}
+        canUndo={canUndo}
+        canRedo={canRedo}
       />
       <InstallPrompt />
       {/* StartupLocationModal omitted at startup to reduce layers and let user explore 3D Globe directly */}

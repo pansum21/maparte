@@ -5,6 +5,7 @@ import {
   useReducer,
   useMemo,
   useRef,
+  useCallback,
   type ReactNode,
 } from "react";
 import {
@@ -353,6 +354,10 @@ const PosterDispatchContext = createContext<PosterDispatchContextValue | null>(n
 interface PosterContextValue {
   state: PosterState;
   dispatch: React.Dispatch<PosterAction>;
+  undo: () => void;
+  redo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
   selectedTheme: ResolvedTheme;
   effectiveTheme: ResolvedTheme;
   mapStyle: StyleSpecification;
@@ -365,8 +370,83 @@ const PosterContext = createContext<PosterContextValue | null>(null);
 
 /* ────── Provider ────── */
 
+const SKIP_HISTORY = new Set([
+  "SET_ERROR",
+  "SET_EXPORT_STATUS",
+  "SET_LOCATION_FOCUSED",
+  "SET_MARKER_EDITOR_ACTIVE",
+  "SET_ACTIVE_MARKER",
+  "SET_USER_LOCATION",
+  "CLEAR_LOCATION",
+  "SET_CUSTOM_MARKER_ICONS",
+  "SET_MARKER_DEFAULTS",
+  "SET_ROUTE_DEFAULTS",
+]);
+
+interface HistoryState {
+  past: PosterState[];
+  present: PosterState;
+  future: PosterState[];
+}
+
+const MAX_HISTORY = 50;
+
+function historyReducer(
+  state: HistoryState,
+  action: PosterAction,
+): HistoryState {
+  if (action.type === "UNDO") {
+    if (state.past.length === 0) return state;
+    const previous = state.past[state.past.length - 1];
+    return {
+      past: state.past.slice(0, -1),
+      present: previous,
+      future: [state.present, ...state.future],
+    };
+  }
+  if (action.type === "REDO") {
+    if (state.future.length === 0) return state;
+    const next = state.future[0];
+    return {
+      past: [...state.past, state.present],
+      present: next,
+      future: state.future.slice(1),
+    };
+  }
+  const nextPresent = posterReducer(state.present, action);
+  if (nextPresent === state.present) return state;
+
+  if (SKIP_HISTORY.has(action.type)) {
+    return { ...state, present: nextPresent };
+  }
+
+  return {
+    past: [...state.past.slice(-(MAX_HISTORY - 1)), state.present],
+    present: nextPresent,
+    future: [],
+  };
+}
+
 export function PosterProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(posterReducer, INITIAL_STATE);
+  const [history, dispatchHistory] = useReducer(historyReducer, {
+    past: [],
+    present: INITIAL_STATE,
+    future: [],
+  });
+
+  const state = history.present;
+
+  const dispatch = useCallback((action: PosterAction) => {
+    dispatchHistory(action);
+  }, []);
+
+  const undo = useCallback(() => {
+    dispatchHistory({ type: "UNDO" });
+  }, []);
+
+  const redo = useCallback(() => {
+    dispatchHistory({ type: "REDO" });
+  }, []);
   const mapRef = useRef(null) as MapInstanceRef;
   const doubleMapRefA = useRef(null) as MapInstanceRef;
   const doubleMapRefB = useRef(null) as MapInstanceRef;
@@ -580,13 +660,17 @@ export function PosterProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       dispatch,
+      undo,
+      redo,
+      canUndo: history.past.length > 0,
+      canRedo: history.future.length > 0,
       selectedTheme,
       effectiveTheme,
       mapStyle,
       mapRef,
       doubleMapRefs: [doubleMapRefA, doubleMapRefB, doubleMapRefC],
     }),
-    [state, selectedTheme, effectiveTheme, mapStyle],
+    [state, selectedTheme, effectiveTheme, mapStyle, undo, redo, history.past.length, history.future.length],
   );
 
   return (
