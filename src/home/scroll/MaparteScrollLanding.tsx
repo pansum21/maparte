@@ -738,6 +738,10 @@ export default function MaparteScrollLanding() {
         <p className="footer__credit">map data &copy; OpenStreetMap contributors</p>
         <a className="footer__editor" href="/?editor=true">Open editor &rarr;</a>
       </footer>
+
+      <a className="editor-fab" href="/?editor=true" aria-label="Open editor">
+        Open editor &rarr;
+      </a>
     </div>
   );
 }
