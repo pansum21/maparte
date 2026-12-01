@@ -230,9 +230,9 @@
     overflow-y: auto !important;
     padding: 1px 3px 3px 1px !important;
   }
-  /* Custom cards give 41px of the name box to the delete button, leaving only
-     ~35px per name at three across. Two across buys the width back while the
-     button stays put in the card's bottom-right corner. */
+  /* Custom cards give 41px of their name box to the delete button, which
+     leaves about 52px for the name at three across. Two across buys the width
+     back while the button stays put in the card's bottom-right corner. */
   .desktop-settings-slide .theme-card-list--custom {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
