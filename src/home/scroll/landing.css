@@ -1457,6 +1457,11 @@
   padding: clamp(52px, 9vh, 96px) clamp(16px, 5vw, 56px) 28px;
   background: var(--ink);
   color: rgba(245, 239, 226, 0.62);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 24px;
 }
 #maparte-landing .footer__row {
   display: flex;
@@ -2349,13 +2354,10 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: rgba(245, 239, 226, 0.42);
-  text-align: center;
-  margin-top: 8px;
 }
 
 #maparte-landing .footer__editor {
   display: inline-block;
-  margin-top: 12px;
   font: 500 10.5px/1 var(--mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
