@@ -84,23 +84,6 @@ interface LayeredSvgOptions {
   minimapOverlay?: MinimapOverlayOptions;
 }
 
-function renderMapCanvasToDataUrl(
-  mapCanvas: HTMLCanvasElement,
-  exportWidth: number,
-  exportHeight: number,
-): string {
-  const layerCanvas = document.createElement("canvas");
-  layerCanvas.width = exportWidth;
-  layerCanvas.height = exportHeight;
-  const ctx = layerCanvas.getContext("2d");
-  if (!ctx) {
-    throw new Error("Could not create 2D context for SVG layer export.");
-  }
-  ctx.clearRect(0, 0, exportWidth, exportHeight);
-  ctx.drawImage(mapCanvas, 0, 0, exportWidth, exportHeight);
-  return layerCanvas.toDataURL("image/png");
-}
-
 /**
  * Collects the rendered features of the whole poster window in one query and
  * groups them by layer.
@@ -502,9 +485,15 @@ export async function createLayeredSvgBlobFromMap({
       }
     }
 
-    // Safety fallback: if WebGL context didn't return vector features, fallback to canvas capture
+    // The map must be exported as vector geometry. A raster fallback would put
+    // a bitmap in the SVG/PDF and blur when zoomed, which is exactly the
+    // defect this exporter exists to avoid. If WebGL returned no features
+    // (e.g. tiles failed to load), fail loudly instead of silently shipping
+    // a blurry image.
     if (totalVectorElements === 0) {
-      vectorLayersSvg = `<g id="map-layer-raster-fallback">\n  <image href="${renderMapCanvasToDataUrl(exportMap.getCanvas(), exportWidth, exportHeight)}" width="${exportWidth}" height="${exportHeight}" preserveAspectRatio="none" />\n</g>\n`;
+      throw new Error(
+        "Could not extract vector map features for this export (the map did not paint). Please retry.",
+      );
     }
 
     // 3. Pure Vector Routes
