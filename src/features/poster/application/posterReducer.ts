@@ -207,7 +207,9 @@ export type PosterAction =
       type: "SET_ROUTE_DEFAULTS";
       defaults: Partial<RouteDefaults>;
       applyToRoutes?: boolean;
-    };
+    }
+  | { type: "UNDO" }
+  | { type: "REDO" };
 
 /* ────── Reducer ────── */
 
@@ -216,6 +218,9 @@ export function posterReducer(
   action: PosterAction,
 ): PosterState {
   switch (action.type) {
+    case "UNDO":
+    case "REDO":
+      return state;
     case "RESET_TO_DEFAULTS":
       return action.state;
     case "SET_FIELD": {

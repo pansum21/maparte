@@ -215,6 +215,7 @@ export default function AppShell() {
     initBackdropThemeFromStorage();
   }, []);
   const { state, dispatch, undo, redo, canUndo, canRedo } = usePosterContext();
+  const [undoFeedback, setUndoFeedback] = useState<string | null>(null);
   const { exportPoster } = useExport();
 
   useEffect(() => {
@@ -226,6 +227,21 @@ export default function AppShell() {
     }
   }, [exportPoster, dispatch, state]);
 
+  const showUndoFeedback = useCallback((msg: string) => {
+    setUndoFeedback(msg);
+    setTimeout(() => setUndoFeedback(null), 1500);
+  }, []);
+
+  const handleUndo = useCallback(() => {
+    undo();
+    showUndoFeedback("Undone");
+  }, [undo, showUndoFeedback]);
+
+  const handleRedo = useCallback(() => {
+    redo();
+    showUndoFeedback("Redone");
+  }, [redo, showUndoFeedback]);
+
   // Keyboard shortcuts for undo/redo.
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -233,15 +249,15 @@ export default function AppShell() {
       if (!mod) return;
       if (e.key === "z" && !e.shiftKey) {
         e.preventDefault();
-        undo();
+        handleUndo();
       } else if ((e.key === "z" && e.shiftKey) || e.key === "y") {
         e.preventDefault();
-        redo();
+        handleRedo();
       }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [undo, redo]);
+  }, [handleUndo, handleRedo]);
 
   // Fire once-per-session analytics on load (app_open).
   useSessionAnalytics();
@@ -724,12 +740,21 @@ export default function AppShell() {
           setAboutOpen(true);
         }}
         onCinemaToggle={() => handleToggleCinema(true)}
-        onUndo={undo}
-        onRedo={redo}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
         canUndo={canUndo}
         canRedo={canRedo}
       />
       <InstallPrompt />
+      {undoFeedback && (
+        <div
+          className="undo-feedback-toast"
+          role="status"
+          aria-live="polite"
+        >
+          {undoFeedback}
+        </div>
+      )}
       {/* StartupLocationModal omitted at startup to reduce layers and let user explore 3D Globe directly */}
 
       <DesktopNavBar

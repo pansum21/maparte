@@ -370,17 +370,34 @@ const PosterContext = createContext<PosterContextValue | null>(null);
 
 /* ────── Provider ────── */
 
-const SKIP_HISTORY = new Set([
-  "SET_ERROR",
-  "SET_EXPORT_STATUS",
-  "SET_LOCATION_FOCUSED",
-  "SET_MARKER_EDITOR_ACTIVE",
-  "SET_ACTIVE_MARKER",
-  "SET_USER_LOCATION",
-  "CLEAR_LOCATION",
-  "SET_CUSTOM_MARKER_ICONS",
-  "SET_MARKER_DEFAULTS",
-  "SET_ROUTE_DEFAULTS",
+// Allowlist: only these actions are recorded in undo/redo history.
+// Any new action type is excluded by default (safer than a denylist).
+const TRACK_HISTORY = new Set([
+  "RESET_TO_DEFAULTS",
+  "SET_FIELD",
+  "SET_FORM_FIELDS",
+  "SET_THEME",
+  "SET_LAYOUT",
+  "SET_COLOR",
+  "RESET_COLORS",
+  "SELECT_LOCATION",
+  "SELECT_DOUBLE_SLOT",
+  "SET_DOUBLE_SLOT",
+  "SET_DOUBLE_OTHER",
+  "ADD_MARKER",
+  "UPDATE_MARKER",
+  "REMOVE_MARKER",
+  "CLEAR_MARKERS",
+  "ADD_CUSTOM_MARKER_ICON",
+  "REMOVE_CUSTOM_MARKER_ICON",
+  "CLEAR_CUSTOM_MARKER_ICONS",
+  "ADD_ROUTE",
+  "UPDATE_ROUTE",
+  "REMOVE_ROUTE",
+  "REPLACE_ROUTES",
+  "CLEAR_ROUTES",
+  "TOGGLE_GRID",
+  "SET_GRID",
 ]);
 
 interface HistoryState {
@@ -416,7 +433,7 @@ function historyReducer(
   const nextPresent = posterReducer(state.present, action);
   if (nextPresent === state.present) return state;
 
-  if (SKIP_HISTORY.has(action.type)) {
+  if (!TRACK_HISTORY.has(action.type)) {
     return { ...state, present: nextPresent };
   }
 
