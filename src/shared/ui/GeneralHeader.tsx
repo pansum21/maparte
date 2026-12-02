@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { InfoIcon } from "@/shared/ui/Icons";
 import SocialLinkGroup from "@/shared/ui/SocialLinkGroup";
 import UiThemeSwitcher from "@/shared/ui/UiThemeSwitcher";
@@ -19,6 +20,26 @@ export default function GeneralHeader({
   canUndo = false,
   canRedo = false,
 }: GeneralHeaderProps) {
+  const [copied, setCopied] = useState(false);
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      const input = document.createElement("input");
+      input.value = window.location.href;
+      document.body.appendChild(input);
+      input.select();
+      try {
+        document.execCommand("copy");
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1500);
+      } finally {
+        document.body.removeChild(input);
+      }
+    }
+  };
   return (
     <header className="general-header">
       <div
@@ -69,6 +90,15 @@ export default function GeneralHeader({
           style={{ opacity: canRedo ? 1 : 0.4 }}
         >
           <span className="general-header-btn-label">↪ Redo</span>
+        </button>
+        <button
+          type="button"
+          className="general-header-text-btn"
+          onClick={handleCopyLink}
+          aria-label="Copy link to this design"
+          title="Copy link to this design"
+        >
+          <span className="general-header-btn-label">{copied ? "✓ Copied" : "🔗 Copy link"}</span>
         </button>
         <SocialLinkGroup variant="header" />
 

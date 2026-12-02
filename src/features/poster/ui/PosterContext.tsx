@@ -556,6 +556,20 @@ export function PosterProvider({ children }: { children: ReactNode }) {
           type: "SET_FORM_FIELDS",
           fields: overrides as Partial<PosterForm>,
         });
+        if (overrides.latitude && overrides.longitude && !matched) {
+          dispatch({
+            type: "SELECT_LOCATION",
+            location: {
+              id: `custom:${overrides.latitude},${overrides.longitude}`,
+              label: overrides.displayCity || "Custom Location",
+              lat: Number(overrides.latitude),
+              lon: Number(overrides.longitude),
+              city: overrides.displayCity || "",
+              country: overrides.displayCountry || "",
+              continent: "",
+            },
+          });
+        }
       }
     };
 
@@ -566,17 +580,33 @@ export function PosterProvider({ children }: { children: ReactNode }) {
   // Synchronize browser address bar URL and title when city or customization changes
   useEffect(() => {
     if (typeof window === "undefined") return;
-    // Keep the clean /editor entry URL stable: do not clobber it with the
-    // city-based serialized URL that the poster sync normally writes.
-    if (
+    const isEditorPath =
       window.location.pathname === "/editor" ||
-      window.location.pathname.startsWith("/editor/")
-    ) {
-      return;
-    }
+      window.location.pathname.startsWith("/editor/");
+
     const city = state.selectedLocation?.city || state.form.displayCity || state.form.location;
     const country = state.selectedLocation?.country || state.form.displayCountry;
     const matched = findCityMatch(city, country);
+
+    if (isEditorPath) {
+      // Keep the /editor path stable while still encoding the design into the
+      // query string so the URL is shareable and restorable.
+      const { search } = serializePosterStateToUrl(state.form, matched, {
+        path: "/editor",
+        includeCoords: true,
+      });
+      const fullUrl = `/editor${search}`;
+      const currentFullUrl = `${window.location.pathname}${window.location.search}`;
+      if (currentFullUrl !== fullUrl) {
+        window.history.replaceState({ citySlug: matched?.slug }, "", fullUrl);
+      }
+      if (matched) {
+        document.title = `${matched.city} Map Poster & Wall Art | MAPARTE`;
+      } else {
+        document.title = "MAPARTE | Custom Map Poster & Wallpaper Creator";
+      }
+      return;
+    }
 
     const { fullUrl } = serializePosterStateToUrl(state.form, matched);
     const currentFullUrl = `${window.location.pathname}${window.location.search}`;

@@ -183,11 +183,20 @@ export function parsePosterStateFromUrl(search: string): ParsedUrlPosterState {
  * Serializes the current poster form state into a clean relative URL.
  * Only non-default values are appended as search params.
  */
+export interface SerializePosterUrlOptions {
+  /** Override the path segment (e.g. "/editor" to keep editor URLs stable). */
+  path?: string;
+  /** Emit latitude/longitude so the design is fully restorable from the URL. */
+  includeCoords?: boolean;
+}
+
 export function serializePosterStateToUrl(
   form: PosterForm,
   matchedCity: CityMatch | null,
+  options?: SerializePosterUrlOptions,
 ): { path: string; search: string; fullUrl: string } {
-  const path = matchedCity ? `/cities/${matchedCity.slug}` : "/";
+  const path =
+    options?.path ?? (matchedCity ? `/cities/${matchedCity.slug}` : "/");
   const params = new URLSearchParams();
 
   // 1. Theme (if customized)
@@ -238,6 +247,15 @@ export function serializePosterStateToUrl(
   const baseDist = String(matchedCity?.distanceMeters || DEFAULT_DISTANCE_METERS);
   if (form.distance && form.distance !== baseDist) {
     params.set("dist", form.distance);
+  }
+
+  // Coordinates (for shareable /editor URLs and custom locations).
+  if (options?.includeCoords) {
+    if (form.latitude && form.latitude.trim()) params.set("lat", form.latitude.trim());
+    if (form.longitude && form.longitude.trim()) params.set("lon", form.longitude.trim());
+    if (form.displayCity && form.displayCity.trim()) params.set("city", form.displayCity.trim());
+    if (form.displayCountry && form.displayCountry.trim()) params.set("country", form.displayCountry.trim());
+    if (form.distance && form.distance.trim()) params.set("dist", form.distance.trim());
   }
 
   // 8. Toggle poster text overlay
