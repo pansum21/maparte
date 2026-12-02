@@ -1,0 +1,5 @@
+node_modules
+dist
+landing-scroll
+.git
+*.log
