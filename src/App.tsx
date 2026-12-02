@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { checkPaymentReturnUrl } from "@/features/export/infrastructure/planTier";
@@ -37,14 +37,25 @@ const EditorRoute = lazy(async () => {
 });
 
 export default function App() {
+  const [hash, setHash] = useState(() => window.location.hash);
   useEffect(() => {
     checkPaymentReturnUrl();
+    const onHash = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
   const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
   let route: ReactNode;
 
-  if (pathname === "/journey-preview") {
+  // /editor (and any subpath) is a clean URL for the editor.
+  if (pathname === "/editor" || pathname.startsWith("/editor/")) {
+    route = (
+      <ErrorBoundary name="AppRoot">
+        <EditorRoute />
+      </ErrorBoundary>
+    );
+  } else if (pathname === "/journey-preview") {
     route = <JourneyPreview />;
   } else if (pathname === "/about") {
     route = <AboutPage />;
@@ -84,10 +95,12 @@ export default function App() {
         "success",
       ];
       const hasEditorQuery = editorQueryKeys.some((key) => search.has(key));
+      const isEditorHash =
+        hash === "#editor" || hash.startsWith("#editor?") || hash.startsWith("#editor/");
       // The home route is the scroll landing; the older journey page stays
       // reachable at /journey-preview for comparison.
       route =
-        pathname === "/" && !hasEditorQuery ? (
+        pathname === "/" && !hasEditorQuery && !isEditorHash ? (
           <MaparteScrollLanding />
         ) : (
           <ErrorBoundary name="AppRoot">

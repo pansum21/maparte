@@ -689,7 +689,7 @@ export default function MaparteScrollLanding() {
               </li>
             </ul>
             <Magnetic>
-              <a className="btn btn--primary" href="/?editor=true">
+              <a className="btn btn--primary" href="/#editor">
                 Design yours <span aria-hidden="true">↗</span>
               </a>
             </Magnetic>
@@ -719,10 +719,10 @@ export default function MaparteScrollLanding() {
       <footer className="footer">
         <p className="footer__tagline">map it make it yours</p>
         <p className="footer__credit">map data &copy; OpenStreetMap contributors</p>
-        <a className="footer__editor" href="/?editor=true">Open editor &rarr;</a>
+        <a className="footer__editor" href="/#editor">Open editor &rarr;</a>
       </footer>
 
-      <a className="editor-fab" href="/?editor=true" aria-label="Open editor">
+      <a className="editor-fab" href="/#editor" aria-label="Open editor">
         Open editor &rarr;
       </a>
     </div>

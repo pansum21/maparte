@@ -234,7 +234,7 @@ export default function LayoutsPage() {
           <a href="/themes">Themes</a>
           <a href="/blog">Blog</a>
         </nav>
-        <a className="cx-head__cta" href="/?editor=true">
+        <a className="cx-head__cta" href="/#editor">
           Create a map <span aria-hidden="true">↗</span>
         </a>
       </header>

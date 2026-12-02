@@ -45,3 +45,4 @@ updates.json
 *.mp4
 preset-landing-page-screenshots/
 !public/**/*.mp4
+.vercel

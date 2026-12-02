@@ -415,7 +415,7 @@ export default function JourneyPreview() {
         <div className="journey-header__right">
           <a className="journey-header__grid" href="/?gallery=maps">Grid</a>
           <a className="journey-header__guide" href="/?editor=true&guide=1">Guide</a>
-          <span>MAPS FOR THE PLACES THAT STAY</span><a className="journey-glass" href="/?editor=true">Make your map</a>
+          <span>MAPS FOR THE PLACES THAT STAY</span><a className="journey-glass" href="/#editor">Make your map</a>
         </div>
         <div className="journey-progressbar" aria-hidden="true"><i /></div>
       </header>
@@ -438,7 +438,7 @@ export default function JourneyPreview() {
               </div>}
               {index === 4 && <a className="journey-action journey-action--quiet" href="/?gallery=themes">Browse the theme gallery</a>}
               {index === 5 && <a className="journey-action journey-action--quiet" href="/?gallery=layouts">Explore map layouts</a>}
-              {index === 6 && <a className="journey-action journey-action--bright" href="/?editor=true">Create your map</a>}
+              {index === 6 && <a className="journey-action journey-action--bright" href="/#editor">Create your map</a>}
             </div>
           </section>
           );

@@ -90,6 +90,14 @@
       "destination": "/"
     },
     {
+      "source": "/editor",
+      "destination": "/"
+    },
+    {
+      "source": "/editor/(.*)",
+      "destination": "/"
+    },
+    {
       "source": "/cities",
       "destination": "/cities/index.html"
     },
