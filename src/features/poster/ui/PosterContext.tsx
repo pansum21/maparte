@@ -566,6 +566,14 @@ export function PosterProvider({ children }: { children: ReactNode }) {
   // Synchronize browser address bar URL and title when city or customization changes
   useEffect(() => {
     if (typeof window === "undefined") return;
+    // Keep the clean /editor entry URL stable: do not clobber it with the
+    // city-based serialized URL that the poster sync normally writes.
+    if (
+      window.location.pathname === "/editor" ||
+      window.location.pathname.startsWith("/editor/")
+    ) {
+      return;
+    }
     const city = state.selectedLocation?.city || state.form.displayCity || state.form.location;
     const country = state.selectedLocation?.country || state.form.displayCountry;
     const matched = findCityMatch(city, country);
