@@ -1,4 +1,4 @@
-import type { PosterForm } from "@/features/poster/application/posterReducer";
+import type { PosterForm, DoubleMapState } from "@/features/poster/application/posterReducer";
 import type { CityMatch } from "@/features/location/domain/cityRouteResolver";
 import { defaultThemeName } from "@/features/theme/infrastructure/themeRepository";
 import { defaultLayoutId, getLayoutOption } from "@/features/layout/infrastructure/layoutRepository";
@@ -6,6 +6,8 @@ import {
   DEFAULT_CITY,
   DEFAULT_COUNTRY,
   DEFAULT_DISTANCE_METERS,
+  DEFAULT_LAT,
+  DEFAULT_LON,
 } from "@/core/config";
 
 export interface ParsedUrlPosterState {
@@ -188,6 +190,8 @@ export interface SerializePosterUrlOptions {
   path?: string;
   /** Emit latitude/longitude so the design is fully restorable from the URL. */
   includeCoords?: boolean;
+  /** Double-map state, serialized as lat2/lon2/city2/country2/dist2/active. */
+  doubleMap?: DoubleMapState;
 }
 
 export function serializePosterStateToUrl(
@@ -256,6 +260,28 @@ export function serializePosterStateToUrl(
     if (form.displayCity && form.displayCity.trim()) params.set("city", form.displayCity.trim());
     if (form.displayCountry && form.displayCountry.trim()) params.set("country", form.displayCountry.trim());
     if (form.distance && form.distance.trim()) params.set("dist", form.distance.trim());
+  }
+
+  // Double-map pans (second map + active slot) so multi-map designs are shareable.
+  const doubleMap = options?.doubleMap;
+  if (doubleMap && Array.isArray(doubleMap.slots) && doubleMap.slots.length > 1) {
+    const second = doubleMap.slots[1];
+    const defaultLat = DEFAULT_LAT.toFixed(6);
+    const defaultLon = DEFAULT_LON.toFixed(6);
+    const hasSecond =
+      Boolean(second?.displayCity || second?.location) ||
+      (second?.latitude && second.latitude !== defaultLat) ||
+      (second?.longitude && second.longitude !== defaultLon);
+    if (hasSecond) {
+      if (second.latitude && second.latitude.trim()) params.set("lat2", second.latitude.trim());
+      if (second.longitude && second.longitude.trim()) params.set("lon2", second.longitude.trim());
+      if (second.displayCity && second.displayCity.trim()) params.set("city2", second.displayCity.trim());
+      if (second.displayCountry && second.displayCountry.trim()) params.set("country2", second.displayCountry.trim());
+      if (second.distance && second.distance.trim()) params.set("dist2", second.distance.trim());
+      // active: 1 = first map active, 2 = second map active
+      if (doubleMap.active === 1) params.set("active", "2");
+      else params.set("active", "1");
+    }
   }
 
   // 8. Toggle poster text overlay
