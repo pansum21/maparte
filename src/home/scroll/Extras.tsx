@@ -1,4 +1,5 @@
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { motion } from "motion/react";
 import CityMap, { PALETTES } from "./CityMap";
 import { getOsm } from "./osm";
 
@@ -10,10 +11,10 @@ import { getOsm } from "./osm";
  */
 const TICKER = [
   "OpenStreetMap geometry",
-  "20 cities",
-  "7 palettes",
-  "6 layouts",
-  "6 borders",
+  "20 street maps",
+  "22 colour themes",
+  "79 layouts",
+  "13 border rules",
   "4 paper sizes",
   "Vector PDF with bleed",
   "300 dpi PNG",
@@ -183,50 +184,102 @@ export function ToolsBento() {
   );
 }
 
-/* ------------------------------------------------------------------- steps */
+/* --------------------------------------------------------------- step stack */
 
 const STEPS = [
   {
-    head: "Pick a place",
-    body: "Search a city, drop a pin or paste coordinates. The map is cut to the frame you choose.",
+    step: "01",
+    tag: "Location",
+    head: "Pick any city or route",
+    body: "Search 800+ preset cities, drop coordinates, or frame street-level detail at exact zoom without leaving your browser.",
+    metric: "Zoom 15m – 200km",
   },
   {
-    head: "Set the rules",
-    body: "Palette, typeface, border, paper stock and margins — each one its own layer.",
+    step: "02",
+    tag: "Palette",
+    head: "Apply 22 curated themes",
+    body: "Switch between Blueprint, Noir, Terracotta, Japanese Ink, Neon, or build custom road, water, and park colours.",
+    metric: "22 built-in themes",
   },
   {
-    head: "Send to press",
-    body: "Export a vector PDF with bleed, a 300 dpi PNG, or the layered SVG.",
+    step: "03",
+    tag: "Composition",
+    head: "Choose layout & border",
+    body: "Pick from 79 portrait, landscape, double/triple, or GTA-inspired layouts framed with 1–3 layer gradient neatlines.",
+    metric: "79 layouts · 13 borders",
+  },
+  {
+    step: "04",
+    tag: "Press Export",
+    head: "Download print-ready art",
+    body: "Export 300 dpi PNGs, bleed-ready vector PDFs, or layered editable SVGs straight to your wall.",
+    metric: "PNG · PDF · SVG",
   },
 ];
 
 export function Steps() {
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (!document.hidden) {
+        setActive((prev) => (prev + 1) % STEPS.length);
+      }
+    }, 3200);
+    return () => window.clearInterval(timer);
+  }, []);
+
   return (
-    <section className="steps" id="how" aria-labelledby="steps-title">
-      <div className="steps__inner">
-        <div className="steps__head" data-reveal>
-          <p className="kicker">
+    <section className="step-stack" id="how" aria-labelledby="steps-title">
+      <div className="step-stack__inner">
+        <div className="step-stack__head" data-reveal>
+          <p className="kicker kicker--light">
             <span className="dot" />
-            08 — The run
+            08 — How it works
           </p>
-          <h2 className="steps__title" id="steps-title">
-            Three moves,
+          <h2 className="step-stack__title" id="steps-title">
+            Four steps,
             <br />
-            then it is paper.
+            <em>ready for press.</em>
           </h2>
+          <p className="step-stack__lead">
+            Every stage stays live and editable — click or hover any card in the stack to inspect
+            what happens between picking a street and exporting at 300 dpi.
+          </p>
+          <a className="btn btn--primary" href="/?editor=true">
+            Open the editor <span aria-hidden="true">↗</span>
+          </a>
         </div>
 
-        <ol className="steps__list">
-          {STEPS.map((step, i) => (
-            <li key={step.head} data-reveal style={{ "--n": i } as CSSProperties}>
-              <span className="steps__no" aria-hidden="true">
-                0{i + 1}
-              </span>
-              <h3>{step.head}</h3>
-              <p>{step.body}</p>
-            </li>
-          ))}
-        </ol>
+        <div className="step-stack__cards" role="tablist" aria-label="Workflow steps">
+          {STEPS.map((item, i) => {
+            const isActive = i === active;
+            return (
+              <motion.button
+                key={item.step}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                className={`step-stack__card${isActive ? " is-active" : ""}`}
+                onClick={() => setActive(i)}
+                onPointerEnter={() => setActive(i)}
+                animate={{
+                  y: isActive ? -6 : i * 2,
+                  scale: isActive ? 1.01 : 0.985,
+                }}
+                transition={{ type: "spring", stiffness: 210, damping: 24 }}
+              >
+                <div className="step-stack__meta">
+                  <span className="step-stack__num">{item.step}</span>
+                  <span className="step-stack__tag">{item.tag}</span>
+                  <span className="step-stack__metric">{item.metric}</span>
+                </div>
+                <h3>{item.head}</h3>
+                <p>{item.body}</p>
+              </motion.button>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

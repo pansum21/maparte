@@ -44,8 +44,10 @@ const layoutGroupCount = layouts.categories.length;
 const collectionHead = (current) => `<header class="cx-head">
   <a class="cx-head__logo" href="/"><span class="cx-head__dot" aria-hidden="true"></span>Maparte</a>
   <nav class="cx-head__nav" aria-label="Collections">
-    <a href="/layouts"${current === "layouts" ? ' aria-current="page"' : ""}>Layouts</a>
+    <a href="/maps"${current === "maps" ? ' aria-current="page"' : ""}>Maps</a>
     <a href="/themes"${current === "themes" ? ' aria-current="page"' : ""}>Themes</a>
+    <a href="/layouts"${current === "layouts" ? ' aria-current="page"' : ""}>Layouts</a>
+    <a href="/borders"${current === "borders" ? ' aria-current="page"' : ""}>Borders</a>
     <a href="/blog">Blog</a>
   </nav>
   <a class="cx-head__cta" href="/?editor=true">Create a map <span aria-hidden="true">↗</span></a>
@@ -180,5 +182,57 @@ for (const id of themeIds) {
     }),
   );
 }
+
+const mapsHero = `<div class="cx">${collectionHead("maps")}
+<main><section class="cx-hero">
+  <p class="cx-kicker"><i aria-hidden="true"></i> 01 — The map gallery</p>
+  <h1 class="cx-title">Twenty cities,<br><em>street level</em> real exports.</h1>
+  <p class="cx-lead">Ten vertical portrait prints and ten wide landscape prints — every city rendered directly at street zoom from OpenStreetMap vectors with zero globe view.</p>
+  <div class="cx-stats"><span><b>20</b> cities</span><span><b>10</b> portrait A4</span><span><b>10</b> landscape A4</span><span><b>300</b> dpi print ready</span></div>
+</section></main></div>`;
+
+const bordersHero = `<div class="cx">${collectionHead("borders")}
+<main><section class="cx-hero">
+  <p class="cx-kicker"><i aria-hidden="true"></i> 04 — The border gallery</p>
+  <h1 class="cx-title">Thirteen neatlines,<br><em>single rule to gradient mat.</em></h1>
+  <p class="cx-lead">Every Maparte border pattern rendered twice on real street maps: classic ink on warm gallery paper and two-stop colour gradients on dark night &amp; blueprint editions.</p>
+  <div class="cx-stats"><span><b>13</b> border patterns</span><span><b>26</b> real PNG renders</span><span><b>1–3</b> rule layers</span><span><b>5</b> gradient mixes</span></div>
+</section></main></div>`;
+
+written.push(
+  render({
+    path: "/maps",
+    hero: mapsHero,
+    title: "Street Map Gallery — 20 cities in portrait & landscape — MAPARTE",
+    description: "Twenty iconic cities in portrait and landscape street-level map exports ready to open in the Maparte editor.",
+    image: "/gallery/maps/01-tokyo-bold-night-portrait.png",
+    imageAlt: "MAPARTE street map gallery",
+    ld: collectionLd({
+      name: "Maparte street map gallery",
+      description: "Twenty iconic city street map posters in portrait and landscape.",
+      path: "/maps",
+      image: "/gallery/maps/01-tokyo-bold-night-portrait.png",
+      items: { count: 20 },
+    }),
+  }),
+);
+
+written.push(
+  render({
+    path: "/borders",
+    hero: bordersHero,
+    title: "Map Border & Frame Gallery — all 13 neatlines — MAPARTE",
+    description: "Thirteen cartographer border patterns across single, double, triple, dashed, dotted and gradient styles.",
+    image: "/gallery/borders/01-single-light.png",
+    imageAlt: "MAPARTE border gallery",
+    ld: collectionLd({
+      name: "Maparte border gallery",
+      description: "Thirteen border styles across 26 classic light and gradient dark street-map prints.",
+      path: "/borders",
+      image: "/gallery/borders/01-single-light.png",
+      items: { count: 26 },
+    }),
+  }),
+);
 
 console.log(`wrote ${written.length} route shells`);

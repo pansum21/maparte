@@ -1,5 +1,6 @@
 import { InfoIcon } from "@/shared/ui/Icons";
 import SocialLinkGroup from "@/shared/ui/SocialLinkGroup";
+import UiThemeSwitcher from "@/shared/ui/UiThemeSwitcher";
 
 interface GeneralHeaderProps {
   onAboutOpen: () => void;
@@ -46,6 +47,7 @@ export default function GeneralHeader({
       </div>
 
       <div className="general-header-actions">
+        <UiThemeSwitcher compact />
         <button
           type="button"
           className="general-header-text-btn"

@@ -70,6 +70,14 @@
   ],
   "rewrites": [
     {
+      "source": "/maps",
+      "destination": "/maps/index.html"
+    },
+    {
+      "source": "/borders",
+      "destination": "/borders/index.html"
+    },
+    {
       "source": "/layouts",
       "destination": "/layouts/index.html"
     },

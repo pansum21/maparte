@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import AboutTabContent from "@/shared/ui/AboutTabContent";
+import UiThemeSwitcher from "@/shared/ui/UiThemeSwitcher";
 import "./aboutPage.css";
 
 export default function AboutPage() {
@@ -17,7 +18,8 @@ export default function AboutPage() {
         <nav className="about-page__nav" aria-label="Page links">
           <a href="/blog">Blog</a>
           <a href="/?editor=true&guide=1">Guide</a>
-          <a href="/#editor">Make your map</a>
+          <a href="/?editor=true">Make your map</a>
+          <UiThemeSwitcher compact />
         </nav>
       </header>
       <main className="about-page__main">

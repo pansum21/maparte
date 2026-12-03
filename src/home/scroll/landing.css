@@ -178,30 +178,39 @@
 }
 #maparte-landing .nav__links {
   display: flex;
-  gap: 26px;
+  gap: 6px;
   margin-left: auto;
-  font-size: 13.5px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 17, 13, 0.12);
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 20px rgba(20, 17, 13, 0.06);
+  font-size: 13px;
   font-weight: 500;
 }
 #maparte-landing .nav__links a {
   position: relative;
-  padding: 4px 0;
+  z-index: 1;
+  padding: 6px 13px;
+  border-radius: 999px;
   text-decoration: none;
   color: var(--ink-soft);
+  transition: color 0.22s ease;
 }
-#maparte-landing .nav__links a::after {
-  content: "";
+#maparte-landing .nav__links a.is-active,
+#maparte-landing .nav__links a:hover {
+  color: var(--ink);
+}
+#maparte-landing .nav__contour {
   position: absolute;
-  inset: auto 0 0 0;
-  height: 1px;
-  background: var(--ink);
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.32s cubic-bezier(0.3, 0.7, 0.2, 1);
-}
-#maparte-landing .nav__links a:hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
+  inset: 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #f1eadc 100%);
+  border: 1px solid rgba(20, 17, 13, 0.14);
+  box-shadow: 0 3px 10px rgba(20, 17, 13, 0.08), inset 0 1px 0 #ffffff;
 }
 #maparte-landing .gal__link {
   font-family: var(--mono);
@@ -671,6 +680,11 @@
 }
 #maparte-landing .gal__viewport {
   overflow: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+#maparte-landing .gal__viewport::-webkit-scrollbar {
+  display: none;
 }
 #maparte-landing .gal__track {
   display: flex;
@@ -2290,6 +2304,97 @@
   transform-origin: left center;
   background: linear-gradient(90deg, var(--orange), var(--orange-soft));
   opacity: 0.9;
+}
+/* ------------------------------------------------------------ step stack */
+#maparte-landing .step-stack {
+  background: radial-gradient(90% 80% at 50% 0%, #141926 0%, #0a0c12 85%);
+  color: #f6f2ea;
+  padding: clamp(68px, 8vw, 118px) clamp(20px, 4vw, 56px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+#maparte-landing .step-stack__inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(280px, 430px) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+}
+#maparte-landing .step-stack__title {
+  margin: 14px 0 18px;
+  font-family: var(--display);
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+#maparte-landing .step-stack__title em {
+  font-family: var(--serif);
+  font-weight: 400;
+  color: var(--mint);
+}
+#maparte-landing .step-stack__lead {
+  margin: 0 0 28px;
+  color: rgba(246, 242, 234, 0.72);
+  font-size: 15px;
+  line-height: 1.65;
+}
+#maparte-landing .step-stack__cards {
+  display: grid;
+  gap: 14px;
+}
+#maparte-landing .step-stack__card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 20px 24px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f6f2ea;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+}
+#maparte-landing .step-stack__card.is-active {
+  background: linear-gradient(140deg, rgba(228, 85, 42, 0.16), rgba(255, 255, 255, 0.08));
+  border-color: rgba(255, 122, 69, 0.55);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42);
+}
+#maparte-landing .step-stack__meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+#maparte-landing .step-stack__num {
+  color: var(--orange-soft);
+  font-weight: 600;
+}
+#maparte-landing .step-stack__tag {
+  color: var(--mint);
+}
+#maparte-landing .step-stack__metric {
+  margin-left: auto;
+  color: rgba(246, 242, 234, 0.56);
+}
+#maparte-landing .step-stack__card h3 {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+#maparte-landing .step-stack__card p {
+  color: rgba(246, 242, 234, 0.72);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+@media (max-width: 900px) {
+  #maparte-landing .step-stack__inner {
+    grid-template-columns: 1fr;
+  }
 }
 /* a small hand-off between neighbours, so reveals read as one wave */
 #maparte-landing [data-reveal] {

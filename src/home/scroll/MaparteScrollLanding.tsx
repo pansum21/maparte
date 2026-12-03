@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
 import CityMap, { PALETTES } from "./CityMap";
 import { getOsm } from "./osm";
 import Poster from "./Poster";
@@ -8,17 +9,18 @@ import WallProof, { WallSets } from "./WallProof";
 import { Magnetic, RevealMask } from "./motionFx";
 import "./fonts";
 import "./landing.css";
-import { setColumns, setCoverflow, setFan, setRail, setStaircase } from "./motion";
+import "@/styles/uiTheme.css";
+import UiThemeSwitcher from "@/shared/ui/UiThemeSwitcher";
+import { setStaircase } from "./motion";
 import { clamp01, ramp, useScrollScene } from "./useScrollScene";
-import MotionLab from "@/home/MotionLab";
+import { GalleryShowcaseSection } from "@/home/MotionLab";
 import {
-  FRAME_GALLERY,
-  LAYOUT_GALLERY,
-  MAP_COUNT,
-  MAP_GALLERY,
-  PRESET_GALLERY,
-  THEME_GALLERY,
-} from "./galleryData";
+  BORDERS_CATALOG,
+  FEATURED_LAYOUTS_CATALOG,
+  MAPS_CATALOG,
+  THEMES_CATALOG,
+} from "@/home/galleryCatalog";
+import { PRESET_GALLERY } from "./galleryData";
 
 /* ------------------------------------------------------------------ data */
 
@@ -83,26 +85,56 @@ const Corners = () => (
 
 /* ------------------------------------------------------------------ page */
 
+const NAV_SECTIONS = [
+  { id: "maps", label: "Maps" },
+  { id: "themes", label: "Themes" },
+  { id: "layouts", label: "Layouts" },
+  { id: "borders", label: "Borders" },
+  { id: "how", label: "How it works" },
+];
+
 export default function MaparteScrollLanding() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeNav, setActiveNav] = useState("maps");
+
+  useEffect(() => {
+    const sections = NAV_SECTIONS.map((s) => document.getElementById(s.id)).filter(
+      (node): node is HTMLElement => Boolean(node),
+    );
+    if (sections.length === 0 || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]) setActiveNav(visible[0].target.id);
+      },
+      { rootMargin: "-25% 0px -45% 0px", threshold: [0.1, 0.35, 0.6] },
+    );
+    sections.forEach((sec) => observer.observe(sec));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth > 900) setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [menuOpen]);
   const heroRef = useRef<HTMLElement>(null);
   const coordsRef = useRef<HTMLSpanElement>(null);
 
-  const mapRef = useRef<HTMLElement>(null);
-  const mapView = useRef<HTMLDivElement>(null);
-  const mapTrack = useRef<HTMLDivElement>(null);
-
   const statementRef = useRef<HTMLElement>(null);
   const tagRef = useRef<HTMLElement>(null);
-
-  const themeRef = useRef<HTMLElement>(null);
-  const themeView = useRef<HTMLDivElement>(null);
-
-  const layoutRef = useRef<HTMLElement>(null);
-  const layoutView = useRef<HTMLDivElement>(null);
-  const layoutCols = useRef<HTMLDivElement>(null);
-
-  const frameRef = useRef<HTMLElement>(null);
-  const frameView = useRef<HTMLDivElement>(null);
 
   const presetRef = useRef<HTMLElement>(null);
   const presetView = useRef<HTMLDivElement>(null);
@@ -168,15 +200,6 @@ export default function MaparteScrollLanding() {
     };
   }, []);
 
-  /* 01 — the map gallery: scroll drives one long shelf of twenty plates */
-  useScrollScene(
-    mapRef,
-    useCallback((p, el) => {
-      el.style.setProperty("--gp", p.toFixed(4));
-      setRail(mapTrack.current, mapView.current, p, 1);
-    }, [])
-  );
-
   /* 02 — the statement: hairline grid drifts behind the copy */
   useScrollScene(
     statementRef,
@@ -190,33 +213,6 @@ export default function MaparteScrollLanding() {
     tagRef,
     useCallback((p, el) => {
       el.style.setProperty("--kp", p.toFixed(4));
-    }, [])
-  );
-
-  /* 04 — themes: a coverflow that turns in depth */
-  useScrollScene(
-    themeRef,
-    useCallback((p, el) => {
-      el.style.setProperty("--tp", p.toFixed(4));
-      setCoverflow(themeView.current, p);
-    }, [])
-  );
-
-  /* 05 — layouts: three vertical strips drift at different speeds */
-  useScrollScene(
-    layoutRef,
-    useCallback((p, el) => {
-      el.style.setProperty("--lp", p.toFixed(4));
-      setColumns(layoutView.current, p);
-    }, [])
-  );
-
-  /* 06 — borders: the plates splay out along an arc */
-  useScrollScene(
-    frameRef,
-    useCallback((p, el) => {
-      el.style.setProperty("--fp", p.toFixed(4));
-      setFan(frameView.current, p);
     }, [])
   );
 
@@ -303,11 +299,78 @@ export default function MaparteScrollLanding() {
           <Mark />
           Maparte
         </a>
-        <span className="nav__tagline">map it make it yours</span>
+        <nav className="nav__links" aria-label="Sections">
+          {NAV_SECTIONS.map((sec) => {
+            const isActive = activeNav === sec.id;
+            return (
+              <a
+                key={sec.id}
+                href={`#${sec.id}`}
+                className={isActive ? "is-active" : undefined}
+                onClick={() => setActiveNav(sec.id)}
+              >
+                {sec.label}
+                {isActive && (
+                  <motion.span
+                    className="nav__contour"
+                    layoutId="nav-contour"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                )}
+              </a>
+            );
+          })}
+          <a href="/blog">Blog</a>
+        </nav>
+        <button
+          className="nav__menu"
+          type="button"
+          aria-expanded={menuOpen}
+          aria-controls="nav-drawer"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+        </button>
+        <UiThemeSwitcher compact />
+        <a className="nav__cta" href="/?editor=true">
+          Open editor <span aria-hidden="true">↗</span>
+        </a>
+        <span className="nav__progress" aria-hidden="true" />
+        {menuOpen && (
+          <nav className="nav__drawer" id="nav-drawer" aria-label="Sections">
+            <a href="#maps" onClick={() => setMenuOpen(false)}>
+              Map gallery
+            </a>
+            <a href="#themes" onClick={() => setMenuOpen(false)}>
+              Themes
+            </a>
+            <a href="#layouts" onClick={() => setMenuOpen(false)}>
+              Layouts
+            </a>
+            <a href="#borders" onClick={() => setMenuOpen(false)}>
+              Borders
+            </a>
+            <a href="#presets" onClick={() => setMenuOpen(false)}>
+              Presets
+            </a>
+            <a href="/blog" onClick={() => setMenuOpen(false)}>
+              Blog
+            </a>
+            <div className="nav__drawer-theme">
+              <span>UI Theme</span>
+              <UiThemeSwitcher compact />
+            </div>
+          </nav>
+        )}
       </header>
 
       {/* ------------------------------------------------------------ hero */}
       <section className="hero" id="top" ref={heroRef}>
+        <div className="hero__map" aria-hidden="true">
+          <CityMap data={HERO_CITY} palette={PALETTES.paper} />
+        </div>
         <div className="hero__grid" aria-hidden="true" />
         <div className="hero__veil" aria-hidden="true" />
         <div className="hero__spot" aria-hidden="true" />
@@ -356,12 +419,13 @@ export default function MaparteScrollLanding() {
           </div>
           <div className="hero__foot">
             <ul className="hero__facts">
-              <li>60+ themes</li>
-              <li>300 dpi</li>
+              <li>22 themes</li>
+              <li>79 layouts</li>
+              <li>13 borders</li>
               <li>PNG · PDF · SVG</li>
             </ul>
             <a className="hero__cue" href="#maps">
-              Scroll to travel
+              Scroll to explore
               <i aria-hidden="true" />
             </a>
           </div>
@@ -370,207 +434,110 @@ export default function MaparteScrollLanding() {
 
       <Ticker />
 
-      {/* Gallery motion studies sit on the homepage, directly after the hero. */}
-      <MotionLab embedded />
+      {/* ----------------------------------------- 01 · map gallery (20 PNGs) */}
+      <GalleryShowcaseSection
+        id="maps"
+        kicker="01 — The map gallery"
+        title={
+          <>
+            Twenty cities, <em>real street-level maps.</em>
+          </>
+        }
+        lead="Ten portrait and ten landscape street maps exported directly from OpenStreetMap vectors — switch between Portrait and Landscape views or pick any 21st.dev motion stage below."
+        items={MAPS_CATALOG}
+        styleIds={[
+          "curved-3d",
+          "arc-gallery",
+          "image-stream",
+          "spin-ring",
+          "helix",
+          "books-3d",
+          "collapsing-cards",
+          "endless",
+        ]}
+        defaultStyle="curved-3d"
+        allowOrientationFilter={true}
+        ctaHref="/maps"
+        ctaLabel="Open all 20 maps ↗"
+      />
 
-      {/* ----------------------------------------------- 01 · map gallery */}
-      <section className="gal gal--map" id="maps" ref={mapRef}>
-        <div className="gal__pin">
-          <div className="gal__head" data-reveal>
-            <div>
-              <p className="kicker">
-                <span className="dot" />
-                01 — The map gallery
-              </p>
-              <h2 className="gal__title">
-                Twenty cities,
-                <br />
-                every street kept.
-              </h2>
-            </div>
-            <div className="gal__meta">
-              <p className="gal__note">
-                One shelf, twenty plates, each framed with a double rule. Scroll
-                and the whole gallery travels with you — no arrows, no clicking.
-              </p>
-            </div>
-          </div>
+      {/* --------------------------------------- 02 · theme gallery (22 PNGs) */}
+      <GalleryShowcaseSection
+        id="themes"
+        kicker="02 — The theme gallery"
+        title={
+          <>
+            Same streets, <em>twenty-two moods.</em>
+          </>
+        }
+        lead="Every built-in colour theme rendered on iconic cities — view live road, water, and background palette swatches below each print as themes cycle automatically."
+        items={THEMES_CATALOG}
+        styleIds={[
+          "glassy",
+          "warp",
+          "helix",
+          "coverflow",
+          "spin-ring",
+          "chain-arc",
+          "drum",
+        ]}
+        defaultStyle="glassy"
+        ctaHref="/themes"
+        ctaLabel="Explore all 22 themes ↗"
+      />
 
-          <div className="gal__rows">
-            <div className="gal__viewport" ref={mapView}>
-              <div className="gal__track" ref={mapTrack}>
-                {MAP_GALLERY.map((poster, i) => (
-                  <Poster key={poster.id} {...poster} index={i} className="card--map" />
-                ))}
-              </div>
-            </div>
-          </div>
+      {/* -------------------------------------- 03 · layout gallery (featured) */}
+      <GalleryShowcaseSection
+        id="layouts"
+        kicker="03 — The layout gallery"
+        title={
+          <>
+            Seventy-nine formats, <em>from A0 wall prints to phones.</em>
+          </>
+        }
+        lead="Compare single prints, double & triple city compositions, circular compass editions, wallpapers, and social crops — then browse all 79 layouts inside the full catalog."
+        items={FEATURED_LAYOUTS_CATALOG}
+        styleIds={[
+          "collapsing-cards",
+          "books-3d",
+          "cascade",
+          "deck",
+          "folders",
+          "staircase",
+          "elastic",
+        ]}
+        defaultStyle="collapsing-cards"
+        ctaHref="/layouts"
+        ctaLabel="Browse all 79 layouts ↗"
+      />
 
-          <div className="gal__foot">
-            <span className="gal__count">
-              <b>{MAP_COUNT}</b> plates · double-rule frames
-            </span>
-            <div className="gal__bar" aria-hidden="true">
-              <i />
-            </div>
-            <span className="gal__hint">scroll ↔ travel</span>
-          </div>
-        </div>
-      </section>
-
-      {/* -------------------------------------------- 04 · theme gallery */}
-      <section className="gal gal--themes" id="themes" ref={themeRef}>
-        <div className="gal__pin">
-          <div className="gal__head" data-reveal>
-            <div>
-              <p className="kicker kicker--light">
-                <span className="dot" />
-                02 — The theme gallery
-              </p>
-              <h2 className="gal__title">
-                Same streets.
-                <br />
-                Seven moods.
-              </h2>
-            </div>
-            <div className="gal__meta">
-              <p className="gal__note">
-                Ink, blueprint, terracotta, botanical, midnight, newsprint, paper.
-                Roads, water, parks and blocks are recoloured independently, then
-                saved as a palette you can lock.
-              </p>
-            </div>
-          </div>
-
-          <div className="gal__rows">
-                          <div className="gal__viewport" ref={themeView}>
-                <div className="gal__track">
-                {THEME_GALLERY.map((poster, i) => (
-                  <Poster key={poster.id} {...poster} index={i} className="card--theme" />
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="gal__foot">
-            <span className="gal__count">
-              <b>7</b> palettes · no extra cost
-            </span>
-            <div className="gal__bar" aria-hidden="true">
-              <i />
-            </div>
-            <a className="gal__link" href="/themes">
-              all 22 themes <span aria-hidden="true">↗</span>
-            </a>
-            <span className="gal__hint">scroll ↔ travel</span>
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------- 05 · layout gallery */}
-      <section className="gal gal--layouts" id="layouts" ref={layoutRef}>
-        <div className="gal__pin">
-          <span className="gal__ghost" aria-hidden="true">
-            LAYOUTS
-          </span>
-          <div className="gal__head" data-reveal>
-            <div>
-              <p className="kicker">
-                <span className="dot" />
-                03 — The layout gallery
-              </p>
-              <h2 className="gal__title">
-                Six ways
-                <br />
-                to set a city.
-              </h2>
-            </div>
-            <div className="gal__meta">
-              <p className="gal__note">
-                Full bleed, gallery margin, title stack, diptych, corner mark and a
-                wide band crop. Same map, six completely different posters.
-              </p>
-            </div>
-          </div>
-
-          <div className="gal__rows">
-                          <div className="gal__viewport" ref={layoutView}>
-                <div className="gal__cols" ref={layoutCols}>
-                  {[0, 1, 2].map((col) => (
-                    <div className="gal__col" key={`col-${col}`}>
-                      {LAYOUT_GALLERY.slice(col * 2, col * 2 + 2).map((poster, i) => (
-                        <Poster
-                          key={poster.id}
-                          {...poster}
-                          index={col * 2 + i}
-                          className="card--layout"
-                        />
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              </div>
-          </div>
-
-          <div className="gal__foot">
-            <span className="gal__count">
-              <b>6</b> layouts · one click each in the editor
-            </span>
-            <div className="gal__bar" aria-hidden="true">
-              <i />
-            </div>
-            <a className="gal__link" href="/layouts">
-              all 79 layouts <span aria-hidden="true">↗</span>
-            </a>
-            <span className="gal__hint">scroll ↔ travel</span>
-          </div>
-        </div>
-      </section>
-
-      {/* --------------------------------------- 06 · borders and presets */}
-      <section className="gal gal--frames" id="borders" ref={frameRef}>
-        <div className="gal__pin">
-          <div className="gal__head" data-reveal>
-            <div>
-              <p className="kicker">
-                <span className="dot" />
-                04 — The border gallery
-              </p>
-              <h2 className="gal__title">
-                The edges
-                <br />
-                do the framing.
-              </h2>
-            </div>
-            <div className="gal__meta">
-              <p className="gal__note">
-                Double rules, hairlines, museum mats, perforated tickets, caption
-                bars and arched heads — one rule per print, no extra sheet.
-              </p>
-            </div>
-          </div>
-
-          <div className="gal__rows">
-                          <div className="gal__viewport" ref={frameView}>
-                <div className="gal__track">
-                {FRAME_GALLERY.map((poster, i) => (
-                  <Poster key={poster.id} {...poster} index={i} className="card--frame" />
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="gal__foot">
-            <span className="gal__count">
-              <b>6</b> borders · mats, tickets, arches
-            </span>
-            <div className="gal__bar" aria-hidden="true">
-              <i />
-            </div>
-            <span className="gal__hint">scroll ↔ travel</span>
-          </div>
-        </div>
-      </section>
+      {/* ------------------------------------- 04 · border gallery (13 x 2 PNGs) */}
+      <GalleryShowcaseSection
+        id="borders"
+        kicker="04 — The border gallery"
+        title={
+          <>
+            Thirteen neatlines, <em>classic ink &amp; gradient mats.</em>
+          </>
+        }
+        lead="Single, double, triple, dashed, dotted, and crosshair cartographer rules paired with crisp white mats and two-stop colour gradients."
+        items={BORDERS_CATALOG}
+        styleIds={[
+          "rail",
+          "viewfinder",
+          "helix",
+          "coverflow",
+          "arc",
+          "wheel",
+          "frosted-lookbook",
+          "scroll-stack",
+          "orbit",
+        ]}
+        defaultStyle="rail"
+        showBorderDetails={true}
+        ctaHref="/borders"
+        ctaLabel="Explore all 13 borders ↗"
+      />
 
       {/* ------------------------------------------------- 05 · preset gallery */}
       <section className="gal gal--presets" id="presets" ref={presetRef}>
@@ -689,7 +656,7 @@ export default function MaparteScrollLanding() {
               </li>
             </ul>
             <Magnetic>
-              <a className="btn btn--primary" href="/#editor">
+              <a className="btn btn--primary" href="/?editor=true">
                 Design yours <span aria-hidden="true">↗</span>
               </a>
             </Magnetic>
@@ -717,14 +684,25 @@ export default function MaparteScrollLanding() {
 
       {/* ------------------------------------------------------------ footer */}
       <footer className="footer">
-        <p className="footer__tagline">map it make it yours</p>
-        <p className="footer__credit">map data &copy; OpenStreetMap contributors</p>
-        <a className="footer__editor" href="/#editor">Open editor &rarr;</a>
+        <div className="footer__row">
+          <p className="footer__mark">MAPARTE</p>
+          <nav className="footer__links" aria-label="Footer">
+            <a href="/maps">Maps (20)</a>
+            <a href="/themes">Themes (22)</a>
+            <a href="/layouts">Layouts (79)</a>
+            <a href="/borders">Borders (13)</a>
+            <a href="/?lab=motion">Motion Studio</a>
+            <a href="#features">Features</a>
+            <a href="#how">How it works</a>
+            <a href="#export">Export</a>
+            <a href="/blog">Blog</a>
+          </nav>
+        </div>
+        <div className="footer__bottom">
+          <span>© 2026 Maparte — map data © OpenStreetMap contributors</span>
+          <span>Vector tiles by OpenFreeMap · baked at build time</span>
+        </div>
       </footer>
-
-      <a className="editor-fab" href="/#editor" aria-label="Open editor">
-        Open editor &rarr;
-      </a>
     </div>
   );
 }

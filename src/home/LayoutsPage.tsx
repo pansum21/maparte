@@ -3,6 +3,7 @@ import {
   getMaparteMultiMapLayout,
   layoutGroups,
 } from "@/features/layout/infrastructure/layoutRepository";
+import UiThemeSwitcher from "@/shared/ui/UiThemeSwitcher";
 import "@/home/scroll/fonts";
 import "./collections.css";
 
@@ -228,13 +229,16 @@ export default function LayoutsPage() {
           Maparte
         </a>
         <nav className="cx-head__nav" aria-label="Collections">
+          <a href="/maps">Maps</a>
+          <a href="/themes">Themes</a>
           <a href="/layouts" aria-current="page">
             Layouts
           </a>
-          <a href="/themes">Themes</a>
+          <a href="/borders">Borders</a>
           <a href="/blog">Blog</a>
         </nav>
-        <a className="cx-head__cta" href="/#editor">
+        <UiThemeSwitcher compact />
+        <a className="cx-head__cta" href="/?editor=true">
           Create a map <span aria-hidden="true">↗</span>
         </a>
       </header>

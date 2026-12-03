@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { themeOptions } from "@/features/theme/infrastructure/themeRepository";
 import type { ThemeOption } from "@/features/theme/domain/types";
+import UiThemeSwitcher from "@/shared/ui/UiThemeSwitcher";
 import "@/home/scroll/fonts";
 import "./collections.css";
 
@@ -52,13 +53,16 @@ function Head({ theme }: { theme?: string }) {
         Maparte
       </a>
       <nav className="cx-head__nav" aria-label="Collections">
-        <a href="/layouts">Layouts</a>
+        <a href="/maps">Maps</a>
         <a href="/themes" aria-current={theme ? undefined : "page"}>
           Themes
         </a>
+        <a href="/layouts">Layouts</a>
+        <a href="/borders">Borders</a>
         <a href="/blog">Blog</a>
       </nav>
-      <a className="cx-head__cta" href="/#editor">
+      <UiThemeSwitcher compact />
+      <a className="cx-head__cta" href="/?editor=true">
         Create a map <span aria-hidden="true">↗</span>
       </a>
     </header>

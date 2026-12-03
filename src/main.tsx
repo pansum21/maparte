@@ -2,9 +2,11 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { isNativePlatform, onPlatformAdapterChange } from "@/core/platform";
 import { initGlobalErrorSentinel } from "@/core/telemetry/sentinel";
+import { initUiTheme } from "@/core/uiTheme";
 import App from "./App";
 
 initGlobalErrorSentinel();
+initUiTheme();
 
 // Self-hosted UI typefaces: essential weights for high-speed initial rendering.
 import "@fontsource/instrument-sans/400.css";
@@ -23,6 +25,7 @@ import "./styles/index.css";
 // styles belong to the entry CSS rather than a route chunk. Their fonts stay
 // with the route: the full font-family sheet is 400 KB of render-blocking CSS.
 import "@/home/collections.css";
+import "./styles/uiTheme.css";
 
 const syncDisplayMode = () => {
   const isStandalone =

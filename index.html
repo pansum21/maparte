@@ -15,6 +15,17 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("maparte_ui_theme");
+          var mode = saved === "medium" || saved === "dark" || saved === "light" ? saved : "light";
+          document.documentElement.dataset.uiTheme = mode;
+        } catch (e) {
+          document.documentElement.dataset.uiTheme = "light";
+        }
+      })();
+    </script>
     <!-- SVG for modern browsers, sized PNGs for fallback, apple-touch-icon for iOS -->
     <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
     <link

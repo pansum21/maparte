@@ -16,8 +16,10 @@ const MaparteScrollLanding = lazy(
   () => import("@/home/scroll/MaparteScrollLanding"),
 );
 const AboutPage = lazy(() => import("@/home/AboutPage"));
+const MapsPage = lazy(() => import("@/home/MapsPage"));
 const LayoutsPage = lazy(() => import("@/home/LayoutsPage"));
 const ThemesPage = lazy(() => import("@/home/ThemesPage"));
+const BordersPage = lazy(() => import("@/home/BordersPage"));
 
 /** Providers and shell share the editor chunk; no other route needs them. */
 const EditorRoute = lazy(async () => {
@@ -59,8 +61,12 @@ export default function App() {
     route = <JourneyPreview />;
   } else if (pathname === "/about") {
     route = <AboutPage />;
+  } else if (pathname === "/maps") {
+    route = <MapsPage />;
   } else if (pathname === "/layouts") {
     route = <LayoutsPage />;
+  } else if (pathname === "/borders") {
+    route = <BordersPage />;
   } else if (pathname === "/themes") {
     route = <ThemesPage />;
   } else if (pathname.startsWith("/themes/")) {

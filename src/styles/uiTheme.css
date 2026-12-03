@@ -1,0 +1,1154 @@
+/* ==========================================================================
+   MAPARTE UNIFIED UI THEME SYSTEM (Single Source of Truth)
+   Modes: light (ClipCut Studio Pearlescent) | medium (Zen Linen) | dark (ClipCut Matte Dark)
+   Controlled globally via `document.documentElement.dataset.uiTheme` (`src/core/uiTheme.ts`).
+   Never alters poster map canvas paints or wall backdrop presets (`.poster-viewport.has-wall-theme`).
+   ========================================================================== */
+
+:root {
+  --ui-bg: #f8fafc;
+  --ui-bg-alt: #f1f3f9;
+  --ui-surface: #ffffff;
+  --ui-surface-2: #f1f5f9;
+  --ui-surface-tint: linear-gradient(145deg, #ffffff 0%, #faf5ff 55%, #eff6ff 100%);
+  --ui-header-bg: rgba(255, 255, 255, 0.9);
+  --ui-ink: #0f172a;
+  --ui-heading: #1e1b4b;
+  --ui-ink-soft: #334155;
+  --ui-muted: #64748b;
+  --ui-border: #cbd5e1;
+  --ui-border-soft: rgba(15, 23, 42, 0.11);
+  --ui-accent: #7c3aed;
+  --ui-accent-hover: #6d28d9;
+  --ui-accent-soft: rgba(124, 58, 237, 0.12);
+  --ui-cta-bg: linear-gradient(135deg, #ec4899 0%, #8b5cf6 32%, #0284c7 68%, #059669 100%);
+  --ui-cta-bg-hover: linear-gradient(135deg, #db2777 0%, #7c3aed 32%, #0369a1 68%, #047857 100%);
+  --ui-cta-ink: #ffffff;
+  --ui-cta-shadow: 0 6px 18px rgba(124, 58, 237, 0.28);
+  --ui-card-shadow: 0 8px 26px rgba(15, 23, 42, 0.08);
+  --ui-grid-line: rgba(15, 23, 42, 0.055);
+  --ui-viewport-bg: radial-gradient(circle at 22% 18%, rgba(236, 72, 153, 0.07), transparent 46%),
+    radial-gradient(circle at 82% 82%, rgba(2, 132, 199, 0.08), transparent 48%),
+    linear-gradient(160deg, #f8fafc 0%, #eff2f8 100%);
+}
+
+:root[data-ui-theme="light"] {
+  color-scheme: light;
+  --ink: #0f172a;
+  --panel: rgba(255, 255, 255, 0.94);
+  --sheet-bg: #ffffff;
+  --item-bg: #f1f5f9;
+  --overlay-bg: rgba(248, 250, 252, 0.96);
+  --line: rgba(15, 23, 42, 0.12);
+  --border: #cbd5e1;
+  --strong-line: #94a3b8;
+  --accent: #7c3aed;
+  --focus-ring: rgba(124, 58, 237, 0.42);
+}
+
+:root[data-ui-theme="medium"] {
+  color-scheme: light;
+  --ui-bg: #e9e4d8;
+  --ui-bg-alt: #dfd8c8;
+  --ui-surface: #f4efe4;
+  --ui-surface-2: #ebe4d5;
+  --ui-surface-tint: linear-gradient(165deg, #f6f1e6 0%, #ebe4d4 100%);
+  --ui-header-bg: rgba(244, 239, 228, 0.9);
+  --ui-ink: #1e1e1e;
+  --ui-heading: #1e1e1e;
+  --ui-ink-soft: #3a372f;
+  --ui-muted: #5f5a4f;
+  --ui-border: #cfc7b6;
+  --ui-border-soft: rgba(30, 30, 30, 0.13);
+  --ui-accent: #d95228;
+  --ui-accent-hover: #bd411b;
+  --ui-accent-soft: rgba(217, 82, 40, 0.13);
+  --ui-cta-bg: #1e1e1e;
+  --ui-cta-bg-hover: #d95228;
+  --ui-cta-ink: #f4efe4;
+  --ui-cta-shadow: 0 6px 18px rgba(30, 30, 30, 0.18);
+  --ui-card-shadow: 0 10px 28px rgba(30, 30, 30, 0.08);
+  --ui-grid-line: rgba(30, 30, 30, 0.065);
+  --ui-viewport-bg: radial-gradient(circle at 30% 24%, rgba(217, 82, 40, 0.06), transparent 52%),
+    linear-gradient(160deg, #e5dfd2 0%, #d8d0c0 100%);
+
+  --ink: #1e1e1e;
+  --panel: rgba(244, 239, 228, 0.95);
+  --sheet-bg: #f4efe4;
+  --item-bg: #ebe4d5;
+  --overlay-bg: rgba(233, 228, 216, 0.96);
+  --line: rgba(30, 30, 30, 0.14);
+  --border: #cfc7b6;
+  --strong-line: #a89e8c;
+  --accent: #d95228;
+  --focus-ring: rgba(217, 82, 40, 0.36);
+}
+
+:root[data-ui-theme="dark"] {
+  color-scheme: dark;
+  --ui-bg: #090d16;
+  --ui-bg-alt: #0f172a;
+  --ui-surface: #111827;
+  --ui-surface-2: #1e293b;
+  --ui-surface-tint: linear-gradient(160deg, #111827 0%, #0f172a 100%);
+  --ui-header-bg: rgba(9, 13, 22, 0.88);
+  --ui-ink: #f9fafb;
+  --ui-heading: #ffffff;
+  --ui-ink-soft: #cbd5e1;
+  --ui-muted: #94a3b8;
+  --ui-border: #374151;
+  --ui-border-soft: rgba(148, 163, 184, 0.16);
+  --ui-accent: #8b5cf6;
+  --ui-accent-hover: #7c3aed;
+  --ui-accent-soft: rgba(139, 92, 246, 0.18);
+  --ui-cta-bg: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+  --ui-cta-bg-hover: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+  --ui-cta-ink: #ffffff;
+  --ui-cta-shadow: 0 8px 24px rgba(139, 92, 246, 0.32);
+  --ui-card-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  --ui-grid-line: rgba(148, 163, 184, 0.08);
+  --ui-viewport-bg: radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.09), transparent 46%),
+    radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.07), transparent 48%),
+    #090d16;
+
+  --ink: #f9fafb;
+  --panel: rgba(17, 24, 39, 0.96);
+  --sheet-bg: #111827;
+  --item-bg: #1e293b;
+  --overlay-bg: rgba(9, 13, 22, 0.97);
+  --line: rgba(148, 163, 184, 0.18);
+  --border: #374151;
+  --strong-line: #4b5563;
+  --accent: #8b5cf6;
+  --focus-ring: rgba(139, 92, 246, 0.45);
+}
+
+/* Smooth theme transitions */
+html,
+body,
+#maparte-landing,
+.cx,
+.about-page,
+.app-shell {
+  transition: background-color 0.22s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+/* ==========================================================================
+   SHARED UI THEME SWITCHER (☀ Light | ◐ Medium | ☾ Dark)
+   ========================================================================== */
+
+.ui-theme-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-surface);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  flex-shrink: 0;
+}
+
+.ui-theme-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ui-muted);
+  font-family: "Spline Sans Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ui-theme-pill:hover {
+  color: var(--ui-ink);
+  background: var(--ui-surface-2);
+}
+
+.ui-theme-pill.is-active {
+  background: var(--ui-accent);
+  color: #ffffff;
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--ui-accent) 34%, transparent);
+}
+
+.ui-theme-pill__icon {
+  font-size: 11px;
+  line-height: 1;
+}
+
+.ui-theme-switcher--compact .ui-theme-pill {
+  padding: 5px 8px;
+  font-size: 10.5px;
+}
+
+.ui-theme-switcher--compact .ui-theme-pill__label {
+  display: inline;
+}
+
+@media (max-width: 960px) {
+  .nav .ui-theme-switcher .ui-theme-pill__label {
+    display: none;
+  }
+  .nav .ui-theme-switcher .ui-theme-pill {
+    padding: 6px 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .ui-theme-switcher--compact .ui-theme-pill__label {
+    display: none;
+  }
+  .ui-theme-switcher--compact .ui-theme-pill {
+    padding: 5px 7px;
+  }
+}
+
+/* ==========================================================================
+   1. LANDING PAGE (#maparte-landing), MOTION LAB (.rl-page), COLLECTIONS (.cx)
+   ========================================================================== */
+
+:root[data-ui-theme="light"] #maparte-landing {
+  --paper: #f8fafc;
+  --paper-deep: #f1f3f9;
+  --paper-rgb: 248, 250, 252;
+  --ink: #0f172a;
+  --ink-soft: #1e1b4b;
+  --muted: #64748b;
+  --line: rgba(15, 23, 42, 0.11);
+  --line-strong: rgba(15, 23, 42, 0.22);
+  --orange: #7c3aed;
+  --orange-soft: rgba(124, 58, 237, 0.14);
+  background:
+    radial-gradient(circle at 10% 8%, #faf5ff 0%, transparent 40%),
+    radial-gradient(circle at 90% 18%, #eff6ff 0%, transparent 42%),
+    radial-gradient(circle at 65% 88%, #f0fdfa 0%, transparent 40%),
+    #f8fafc;
+  color: #0f172a;
+}
+
+:root[data-ui-theme="medium"] #maparte-landing {
+  --paper: #e9e4d8;
+  --paper-deep: #dfd8c8;
+  --paper-rgb: 233, 228, 216;
+  --ink: #1e1e1e;
+  --ink-soft: #3a372f;
+  --muted: #5f5a4f;
+  --line: rgba(30, 30, 30, 0.13);
+  --line-strong: rgba(30, 30, 30, 0.28);
+  --orange: #d95228;
+  --orange-soft: rgba(217, 82, 40, 0.15);
+  background: #e9e4d8;
+  color: #1e1e1e;
+}
+
+:root[data-ui-theme="dark"] #maparte-landing {
+  --paper: #090d16;
+  --paper-deep: #0f172a;
+  --paper-rgb: 9, 13, 22;
+  --ink: #f9fafb;
+  --ink-soft: #cbd5e1;
+  --muted: #94a3b8;
+  --line: rgba(148, 163, 184, 0.16);
+  --line-strong: rgba(148, 163, 184, 0.34);
+  --orange: #8b5cf6;
+  --orange-soft: rgba(139, 92, 246, 0.18);
+  background:
+    radial-gradient(circle at 14% 10%, rgba(139, 92, 246, 0.12), transparent 36%),
+    radial-gradient(circle at 86% 24%, rgba(56, 189, 248, 0.08), transparent 38%),
+    #090d16;
+  color: #f9fafb;
+}
+
+/* Primary Landing / MotionLab / Collections CTAs */
+:root[data-ui-theme="light"] #maparte-landing .nav__cta,
+:root[data-ui-theme="light"] #maparte-landing .btn--primary,
+:root[data-ui-theme="light"] .rl-showcase .rl-btn--solid,
+:root[data-ui-theme="light"] .rl-showcase .rl-ctrl-btn--edit,
+:root[data-ui-theme="light"] .rl-page .rl-btn--solid,
+:root[data-ui-theme="light"] .rl-page .rl-ctrl-btn--edit,
+:root[data-ui-theme="light"] .cx .cx-head__cta,
+:root[data-ui-theme="light"] .cx .cx-foot__cta {
+  background: var(--ui-cta-bg);
+  background-size: 200% 200%;
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: var(--ui-cta-shadow);
+}
+
+:root[data-ui-theme="light"] #maparte-landing .nav__cta:hover,
+:root[data-ui-theme="light"] #maparte-landing .btn--primary:hover,
+:root[data-ui-theme="light"] .rl-showcase .rl-btn--solid:hover,
+:root[data-ui-theme="light"] .rl-showcase .rl-ctrl-btn--edit:hover,
+:root[data-ui-theme="light"] .cx .cx-head__cta:hover,
+:root[data-ui-theme="light"] .cx .cx-foot__cta:hover {
+  background: var(--ui-cta-bg-hover);
+  color: #ffffff;
+}
+
+:root[data-ui-theme="dark"] #maparte-landing .nav__cta,
+:root[data-ui-theme="dark"] #maparte-landing .btn--primary,
+:root[data-ui-theme="dark"] .rl-showcase .rl-btn--solid,
+:root[data-ui-theme="dark"] .rl-showcase .rl-ctrl-btn--edit,
+:root[data-ui-theme="dark"] .rl-page .rl-btn--solid,
+:root[data-ui-theme="dark"] .rl-page .rl-ctrl-btn--edit,
+:root[data-ui-theme="dark"] .cx .cx-head__cta,
+:root[data-ui-theme="dark"] .cx .cx-foot__cta {
+  background: var(--ui-cta-bg);
+  color: #ffffff;
+  border-color: rgba(139, 92, 246, 0.45);
+  box-shadow: var(--ui-cta-shadow);
+}
+
+:root[data-ui-theme="dark"] #maparte-landing .nav__cta:hover,
+:root[data-ui-theme="dark"] #maparte-landing .btn--primary:hover,
+:root[data-ui-theme="dark"] .rl-showcase .rl-btn--solid:hover,
+:root[data-ui-theme="dark"] .rl-showcase .rl-ctrl-btn--edit:hover,
+:root[data-ui-theme="dark"] .cx .cx-head__cta:hover,
+:root[data-ui-theme="dark"] .cx .cx-foot__cta:hover {
+  background: var(--ui-cta-bg-hover);
+  color: #ffffff;
+}
+
+/* Nav header & contour pill harmonize per theme */
+#maparte-landing .nav {
+  background: color-mix(in srgb, var(--ui-bg) 90%, transparent) !important;
+  border-bottom: 1px solid var(--ui-border-soft) !important;
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+}
+
+:root[data-ui-theme="dark"] #maparte-landing .nav {
+  background: rgba(9, 13, 22, 0.9) !important;
+}
+
+:root[data-ui-theme="light"] #maparte-landing .nav__links {
+  background: rgba(255, 255, 255, 0.84);
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+:root[data-ui-theme="light"] #maparte-landing .nav__contour {
+  background: rgba(124, 58, 237, 0.14);
+  border-color: rgba(124, 58, 237, 0.36);
+}
+
+:root[data-ui-theme="dark"] #maparte-landing .nav__links {
+  background: rgba(17, 24, 39, 0.88);
+  border-color: #374151;
+}
+
+:root[data-ui-theme="dark"] #maparte-landing .nav__contour {
+  background: rgba(139, 92, 246, 0.22);
+  border-color: rgba(139, 92, 246, 0.48);
+}
+
+:root[data-ui-theme="dark"] #maparte-landing .nav__links a,
+:root[data-ui-theme="dark"] #maparte-landing .nav__logo {
+  color: #f9fafb;
+}
+
+:root[data-ui-theme="dark"] #maparte-landing .nav__links a.is-active {
+  color: #ffffff;
+}
+
+#maparte-landing .nav__drawer {
+  background: var(--ui-surface);
+  border-bottom: 1px solid var(--ui-border);
+  color: var(--ui-ink);
+}
+
+.nav__drawer-theme {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ui-border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Landing statement / hero grid / gallery contrast */
+#maparte-landing .statement__grid {
+  background-image:
+    linear-gradient(to right, var(--ui-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ui-grid-line) 1px, transparent 1px);
+}
+
+:root[data-ui-theme="dark"] #maparte-landing .step-stack__card {
+  background: #111827;
+  border-color: #374151;
+  color: #f9fafb;
+}
+
+:root[data-ui-theme="light"] #maparte-landing .step-stack__card {
+  background: var(--ui-surface-tint);
+  border-color: #cbd5e1;
+}
+
+:root[data-ui-theme="light"] #maparte-landing .footer,
+:root[data-ui-theme="dark"] #maparte-landing .footer {
+  background: var(--ui-bg-alt);
+  color: var(--ui-ink);
+  border-top: 1px solid var(--ui-border-soft);
+}
+
+/* MotionLab (.rl-page / .rl-showcase) unified tokens */
+:root[data-ui-theme="light"] .rl-page,
+:root[data-ui-theme="light"] .rl-showcase {
+  --ink: #0f172a;
+  --paper: #f8fafc;
+  --edge: #cbd5e1;
+  --accent: #7c3aed;
+  --muted: #64748b;
+  color: #0f172a;
+}
+
+:root[data-ui-theme="medium"] .rl-page,
+:root[data-ui-theme="medium"] .rl-showcase {
+  --ink: #1e1e1e;
+  --paper: #e9e4d8;
+  --edge: #cfc7b6;
+  --accent: #d95228;
+  --muted: #5f5a4f;
+  color: #1e1e1e;
+}
+
+:root[data-ui-theme="dark"] .rl-page,
+:root[data-ui-theme="dark"] .rl-showcase {
+  --ink: #f9fafb;
+  --paper: #090d16;
+  --edge: #374151;
+  --accent: #8b5cf6;
+  --muted: #94a3b8;
+  color: #f9fafb;
+}
+
+:root[data-ui-theme="light"] .rl-inspector,
+:root[data-ui-theme="light"] .rl-strip,
+:root[data-ui-theme="light"] .rl-tabs {
+  background: var(--ui-surface);
+  border-color: var(--ui-border);
+}
+
+:root[data-ui-theme="dark"] .rl-inspector,
+:root[data-ui-theme="dark"] .rl-strip,
+:root[data-ui-theme="dark"] .rl-tabs,
+:root[data-ui-theme="dark"] .rl-inspector__pill {
+  background: #111827;
+  border-color: #374151;
+  color: #f9fafb;
+}
+
+:root[data-ui-theme="dark"] .rl-inspector__card,
+:root[data-ui-theme="dark"] .rl-ctrl-btn:not(.rl-ctrl-btn--edit) {
+  background: #1e293b;
+  border-color: #374151;
+  color: #f9fafb;
+}
+
+/* MotionLab showcase lead, spec tags, filter pills & style tabs across all 3 themes */
+:root[data-ui-theme] .rl-showcase__lead {
+  color: var(--ui-ink-soft) !important;
+}
+:root[data-ui-theme] .rl-style-bar__label,
+:root[data-ui-theme] .rl-spec small,
+:root[data-ui-theme] .rl-spec em,
+:root[data-ui-theme] .rl-inspector__meta dt {
+  color: var(--ui-muted) !important;
+}
+:root[data-ui-theme] .rl-spec b,
+:root[data-ui-theme] .rl-inspector__meta dd {
+  color: var(--ui-ink) !important;
+}
+:root[data-ui-theme="dark"] .rl-spec {
+  background: rgba(17, 24, 39, 0.92) !important;
+  border-color: #374151 !important;
+}
+:root[data-ui-theme="dark"] .rl-pill-group {
+  background: #111827 !important;
+  border-color: #374151 !important;
+}
+:root[data-ui-theme] .rl-pill {
+  color: var(--ui-muted) !important;
+}
+:root[data-ui-theme] .rl-pill.is-active {
+  background: var(--ui-accent) !important;
+  color: #ffffff !important;
+}
+:root[data-ui-theme] .rl-style-pill {
+  background: var(--ui-surface) !important;
+  border-color: var(--ui-border) !important;
+  color: var(--ui-ink) !important;
+}
+:root[data-ui-theme] .rl-style-pill small {
+  background: var(--ui-surface-2) !important;
+  color: var(--ui-muted) !important;
+  border-color: var(--ui-border) !important;
+}
+:root[data-ui-theme] .rl-style-pill.is-active {
+  background: var(--ui-accent) !important;
+  border-color: var(--ui-accent) !important;
+  color: #ffffff !important;
+}
+:root[data-ui-theme] .rl-style-pill.is-active small {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border-color: rgba(255, 255, 255, 0.32) !important;
+  color: #ffffff !important;
+}
+
+/* Collections Pages (.cx) & AboutPage (.about-page) */
+:root[data-ui-theme="light"] .cx {
+  --paper: #f8fafc;
+  --paper-deep: #f1f3f9;
+  --ink: #0f172a;
+  --ink-soft: #1e1b4b;
+  --muted: #64748b;
+  --line: rgba(15, 23, 42, 0.11);
+  --line-strong: #cbd5e1;
+  --orange: #7c3aed;
+  background:
+    radial-gradient(circle at 12% 6%, #faf5ff 0%, transparent 38%),
+    radial-gradient(circle at 88% 12%, #eff6ff 0%, transparent 40%),
+    #f8fafc;
+}
+
+:root[data-ui-theme="medium"] .cx {
+  --paper: #e9e4d8;
+  --paper-deep: #dfd8c8;
+  --ink: #1e1e1e;
+  --ink-soft: #3a372f;
+  --muted: #5f5a4f;
+  --line: rgba(30, 30, 30, 0.14);
+  --line-strong: #cfc7b6;
+  --orange: #d95228;
+  background: #e9e4d8;
+}
+
+:root[data-ui-theme="dark"] .cx {
+  --paper: #090d16;
+  --paper-deep: #111827;
+  --ink: #f9fafb;
+  --ink-soft: #cbd5e1;
+  --muted: #94a3b8;
+  --line: rgba(148, 163, 184, 0.18);
+  --line-strong: #374151;
+  --orange: #8b5cf6;
+  background: #090d16;
+}
+
+.cx .cx-head {
+  background: var(--ui-header-bg);
+  border-bottom: 1px solid var(--ui-border-soft);
+}
+
+:root[data-ui-theme="light"] .cx .cx-card,
+:root[data-ui-theme="dark"] .cx .cx-card {
+  background: var(--ui-surface);
+  border-color: var(--ui-border);
+}
+
+:root[data-ui-theme="dark"] .cx .cx-filter-pill:not(.is-active),
+:root[data-ui-theme="light"] .cx .cx-filter-pill:not(.is-active) {
+  background: var(--ui-surface);
+  border-color: var(--ui-border);
+  color: var(--ui-ink-soft);
+}
+
+.cx .cx-filter-pill.is-active {
+  background: var(--ui-accent);
+  border-color: var(--ui-accent);
+  color: #ffffff;
+}
+
+/* About page */
+.about-page {
+  background: var(--ui-bg) !important;
+  color: var(--ui-ink) !important;
+}
+.about-page__header {
+  background: var(--ui-header-bg) !important;
+  border-bottom: 1px solid var(--ui-border) !important;
+}
+.about-page__nav a,
+.about-page__footer a,
+.about-page__brand {
+  color: var(--ui-ink) !important;
+}
+.about-page__nav a:hover,
+.about-page__footer a:hover {
+  color: var(--ui-accent) !important;
+}
+.about-page__footer {
+  border-top-color: var(--ui-border) !important;
+  color: var(--ui-muted) !important;
+}
+
+/* ==========================================================================
+   2. INTERNAL EDITOR TOOL (/?editor=true) — Unified Light / Medium / Dark
+   Overrides hardcoded `#000` / `#080f18` / `#09121b` / `!important` rules
+   from `desktop.css`, `panelGlass.css`, `forms.css`, and `editorNoir.css`.
+   ========================================================================== */
+
+:root[data-ui-theme="light"] body,
+:root[data-ui-theme="medium"] body,
+:root[data-ui-theme="dark"] body {
+  background: var(--ui-bg) !important;
+  color: var(--ui-ink);
+}
+
+/* Editor Top Header */
+:root[data-ui-theme] .general-header {
+  background: var(--ui-header-bg) !important;
+  border-bottom: 1px solid var(--ui-border) !important;
+  backdrop-filter: blur(12px);
+  color: var(--ui-ink) !important;
+}
+
+:root[data-ui-theme] .desktop-brand-title {
+  color: var(--ui-heading) !important;
+}
+
+:root[data-ui-theme] .desktop-brand-kicker {
+  color: var(--ui-muted) !important;
+}
+
+:root[data-ui-theme] .header-steps-guide {
+  background: var(--ui-surface) !important;
+  border: 1px solid var(--ui-border) !important;
+  color: var(--ui-ink-soft) !important;
+}
+
+:root[data-ui-theme] .header-steps-guide .step-num {
+  background: var(--ui-accent-soft) !important;
+  color: var(--ui-accent) !important;
+}
+
+:root[data-ui-theme] .header-steps-guide .step-arrow {
+  color: var(--ui-muted) !important;
+}
+
+:root[data-ui-theme] .general-header-text-btn,
+:root[data-ui-theme] .general-header-social-btn {
+  background: var(--ui-surface) !important;
+  border: 1px solid var(--ui-border) !important;
+  color: var(--ui-ink) !important;
+}
+
+:root[data-ui-theme] .general-header-text-btn:hover:not(:disabled),
+:root[data-ui-theme] .general-header-social-btn:hover:not(:disabled) {
+  background: var(--ui-accent-soft) !important;
+  border-color: var(--ui-accent) !important;
+  color: var(--ui-accent) !important;
+}
+
+/* Editor Vertical Nav Bar */
+:root[data-ui-theme] .desktop-nav-bar {
+  background: var(--ui-surface) !important;
+  border-right: 1px solid var(--ui-border) !important;
+}
+
+:root[data-ui-theme] .desktop-nav-tab {
+  color: var(--ui-muted) !important;
+}
+
+:root[data-ui-theme] .desktop-nav-tab:hover {
+  background: var(--ui-surface-2) !important;
+  color: var(--ui-ink) !important;
+}
+
+:root[data-ui-theme] .desktop-nav-tab.is-active {
+  background: var(--ui-accent-soft) !important;
+  color: var(--ui-accent) !important;
+}
+
+/* Editor Workspace Canvas & Preview Panel (do not disturb explicit user wall color) */
+:root[data-ui-theme] .app-shell,
+:root[data-ui-theme] .preview-panel {
+  background: var(--ui-bg) !important;
+}
+
+:root[data-ui-theme] .desktop-left-panel {
+  background: transparent !important;
+  border-right: none !important;
+}
+
+:root[data-ui-theme] .app-shell > .preview-panel .poster-viewport:not(.has-wall-theme) {
+  background: var(--ui-viewport-bg) !important;
+}
+
+:root[data-ui-theme] .poster-ghost-layer {
+  background: color-mix(in srgb, var(--ui-surface) 92%, transparent) !important;
+  color: var(--ui-ink) !important;
+  border: 1px solid var(--ui-border);
+}
+
+/* Editor Glass Slide Drawers, Companion Panels, Modals */
+:root[data-ui-theme] .desktop-settings-slide.is-open,
+:root[data-ui-theme] .mobile-drawer-sheet,
+:root[data-ui-theme] .export-modal,
+:root[data-ui-theme] .export-modal.backdrop-theme-modal,
+:root[data-ui-theme] .app-shell .all-cities-modal,
+:root[data-ui-theme] .edit-map-companion-panel {
+  background: var(--panel) !important;
+  border: 1px solid var(--ui-border) !important;
+  color: var(--ui-ink) !important;
+  box-shadow: var(--ui-card-shadow) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+}
+
+:root[data-ui-theme="light"] .desktop-settings-slide.is-open,
+:root[data-ui-theme="light"] .mobile-drawer-sheet,
+:root[data-ui-theme="light"] .export-modal,
+:root[data-ui-theme="light"] .app-shell .all-cities-modal {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 245, 255, 0.94) 55%, rgba(239, 246, 255, 0.95) 100%) !important;
+}
+
+/* Editor Headings, Labels, Cards, Descriptions */
+:root[data-ui-theme] .panel-block h2,
+:root[data-ui-theme] .panel-block h3,
+:root[data-ui-theme] .edit-map-control-section .edit-map-title {
+  color: var(--ui-accent) !important;
+}
+
+:root[data-ui-theme] .desktop-settings-slide label,
+:root[data-ui-theme] .mobile-drawer-sheet label,
+:root[data-ui-theme] .export-modal label,
+:root[data-ui-theme] .poster-text-alignment__label,
+:root[data-ui-theme] .desktop-layout-label {
+  color: var(--ui-ink-soft) !important;
+}
+
+:root[data-ui-theme] .layout-card-description,
+:root[data-ui-theme] .theme-card-description,
+:root[data-ui-theme] .settings-info-card {
+  background: var(--ui-surface-2) !important;
+  border-color: var(--ui-border) !important;
+  color: var(--ui-ink-soft) !important;
+}
+
+:root[data-ui-theme] .layout-card-description,
+:root[data-ui-theme] .theme-card-description {
+  background: transparent !important;
+}
+
+/* Editor Inputs, Selects, Font Pickers, Suggestions */
+:root[data-ui-theme] .desktop-settings-slide input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+:root[data-ui-theme] .desktop-settings-slide select,
+:root[data-ui-theme] .desktop-settings-slide textarea,
+:root[data-ui-theme] .mobile-drawer-sheet input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+:root[data-ui-theme] .mobile-drawer-sheet select,
+:root[data-ui-theme] .export-modal input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+:root[data-ui-theme] .export-modal select,
+:root[data-ui-theme] .all-cities-modal input,
+:root[data-ui-theme] .font-picker-trigger,
+:root[data-ui-theme] .font-picker-options,
+:root[data-ui-theme] .location-suggestions {
+  background: var(--ui-surface) !important;
+  border-color: var(--ui-border) !important;
+  color: var(--ui-ink) !important;
+}
+
+:root[data-ui-theme] .desktop-settings-slide input::placeholder,
+:root[data-ui-theme] .mobile-drawer-sheet input::placeholder,
+:root[data-ui-theme] .all-cities-modal input::placeholder {
+  color: var(--ui-muted) !important;
+}
+
+:root[data-ui-theme] .location-suggestion {
+  color: var(--ui-ink) !important;
+}
+
+:root[data-ui-theme] .location-suggestion:hover,
+:root[data-ui-theme] .location-suggestion:focus-visible {
+  background: var(--ui-accent-soft) !important;
+  color: var(--ui-accent) !important;
+}
+
+/* Editor Action & Option Buttons */
+:root[data-ui-theme] .edit-map-vertical-button,
+:root[data-ui-theme] .location-current-btn,
+:root[data-ui-theme] .poster-text-alignment__option,
+:root[data-ui-theme] .desktop-footer-info-btn {
+  background: var(--ui-surface) !important;
+  border-color: var(--ui-border) !important;
+  color: var(--ui-ink) !important;
+}
+
+:root[data-ui-theme] .poster-text-alignment__option.is-selected {
+  border-color: var(--ui-accent) !important;
+  background: var(--ui-accent-soft) !important;
+  color: var(--ui-accent) !important;
+}
+
+/* Theme & Layout picker cards inside Editor */
+:root[data-ui-theme] .layout-card {
+  background: var(--ui-surface) !important;
+  border-color: var(--ui-border) !important;
+}
+
+:root[data-ui-theme] .layout-card-label {
+  color: var(--ui-ink-soft) !important;
+}
+
+:root[data-ui-theme] .layout-card.is-selected {
+  border-color: var(--ui-accent) !important;
+  background: var(--ui-accent-soft) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-accent) 26%, transparent) !important;
+}
+
+:root[data-ui-theme] .layout-card.is-selected .layout-card-label {
+  color: var(--ui-accent) !important;
+}
+
+:root[data-ui-theme] .theme-card {
+  background: var(--ui-surface-2) !important;
+  border-color: var(--ui-border) !important;
+}
+
+:root[data-ui-theme] .theme-card.is-selected {
+  border-color: var(--ui-accent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-accent) 32%, transparent) !important;
+}
+
+/* Theme summary, customize button, segmented tabs, and right Current Settings drawer */
+:root[data-ui-theme] .theme-summary-label,
+:root[data-ui-theme] .theme-summary-label-name {
+  color: var(--ui-heading) !important;
+}
+
+:root[data-ui-theme] button.theme-customize-btn,
+:root[data-ui-theme] button.theme-customize-btn--pill {
+  background: var(--ui-accent-soft) !important;
+  border-color: color-mix(in srgb, var(--ui-accent) 45%, transparent) !important;
+  color: var(--ui-accent) !important;
+  box-shadow: none !important;
+}
+
+:root[data-ui-theme] button.theme-customize-btn:not(:disabled):hover,
+:root[data-ui-theme] button.theme-customize-btn--pill:not(:disabled):hover {
+  background: var(--ui-accent) !important;
+  border-color: var(--ui-accent) !important;
+  color: #ffffff !important;
+}
+
+:root[data-ui-theme] .theme-group-tabs,
+:root[data-ui-theme] .marker-picker-mode-tabs {
+  background: var(--ui-surface-2) !important;
+  border-color: var(--ui-border) !important;
+}
+
+:root[data-ui-theme] .theme-group-tabs button,
+:root[data-ui-theme] .marker-picker-mode-tabs button {
+  color: var(--ui-muted) !important;
+}
+
+:root[data-ui-theme] .theme-group-tabs button.is-active,
+:root[data-ui-theme] .marker-picker-mode-tabs button.is-active {
+  background: var(--ui-surface) !important;
+  border-color: var(--ui-accent) !important;
+  color: var(--ui-accent) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+:root[data-ui-theme] .theme-empty-state {
+  border-color: var(--ui-border) !important;
+  color: var(--ui-muted) !important;
+}
+
+/* Right-side Current Settings drawer & toggle tab */
+:root[data-ui-theme] .desktop-current-settings-toggle {
+  background: var(--ui-surface) !important;
+  border-color: var(--ui-border) !important;
+  color: var(--ui-ink) !important;
+  box-shadow: var(--ui-card-shadow);
+}
+
+:root[data-ui-theme] .desktop-current-settings-toggle:hover {
+  border-color: var(--ui-accent) !important;
+  color: var(--ui-accent) !important;
+}
+
+:root[data-ui-theme] .desktop-current-settings-panel {
+  background: var(--panel) !important;
+  border-color: var(--ui-border) !important;
+  color: var(--ui-ink) !important;
+}
+
+/* Download Modal (.download-paywall-modal & .export-modal cards) */
+:root[data-ui-theme] .export-modal.download-paywall-modal,
+:root[data-ui-theme] .export-modal {
+  background: var(--ui-surface) !important;
+  border-color: var(--ui-border) !important;
+  color: var(--ui-ink) !important;
+  box-shadow: var(--ui-card-shadow) !important;
+}
+
+:root[data-ui-theme] .export-modal-header h3,
+:root[data-ui-theme] .export-modal-support-label,
+:root[data-ui-theme] .tier-card-header h4,
+:root[data-ui-theme] .tier-price {
+  color: var(--ui-heading) !important;
+}
+
+:root[data-ui-theme] .download-modal-subtitle,
+:root[data-ui-theme] .tier-price-period,
+:root[data-ui-theme] .spec-label,
+:root[data-ui-theme] .spec-disclaimer {
+  color: var(--ui-muted) !important;
+  border-top-color: var(--ui-border-soft) !important;
+}
+
+:root[data-ui-theme] .export-modal-close {
+  background: var(--ui-surface-2) !important;
+  border-color: var(--ui-border) !important;
+  color: var(--ui-ink) !important;
+}
+
+:root[data-ui-theme] .coffee-tagline-badge {
+  background: var(--ui-accent-soft) !important;
+  border-color: color-mix(in srgb, var(--ui-accent) 40%, transparent) !important;
+}
+
+:root[data-ui-theme] .coffee-tagline-text {
+  color: var(--ui-accent) !important;
+}
+
+:root[data-ui-theme] .explore-first-banner {
+  background: var(--ui-surface-2) !important;
+  border-color: var(--ui-border) !important;
+  color: var(--ui-ink-soft) !important;
+  box-shadow: none !important;
+}
+
+:root[data-ui-theme] .explore-first-content strong {
+  color: var(--ui-accent) !important;
+}
+
+:root[data-ui-theme] .selected-spec-box,
+:root[data-ui-theme] .download-tier-card {
+  background: var(--ui-surface-2) !important;
+  border-color: var(--ui-border) !important;
+  color: var(--ui-ink) !important;
+  box-shadow: none !important;
+}
+
+:root[data-ui-theme] .download-tier-card.is-featured {
+  background: var(--ui-surface) !important;
+  border-color: var(--ui-accent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-accent) 22%, transparent) !important;
+}
+
+:root[data-ui-theme] .spec-badge,
+:root[data-ui-theme] .tier-badge.badge-pro {
+  color: var(--ui-accent) !important;
+}
+
+:root[data-ui-theme] .spec-layout-tag,
+:root[data-ui-theme] .tier-badge.badge-free {
+  background: var(--ui-surface) !important;
+  border-color: var(--ui-border) !important;
+  color: var(--ui-ink) !important;
+}
+
+:root[data-ui-theme] .spec-value,
+:root[data-ui-theme] .tier-feature-list {
+  color: var(--ui-ink) !important;
+}
+
+:root[data-ui-theme] .download-format-pill {
+  background: var(--ui-surface-2) !important;
+  border-color: var(--ui-border) !important;
+  box-shadow: none !important;
+}
+
+:root[data-ui-theme] .download-format-pill .format-name {
+  color: var(--ui-ink) !important;
+}
+
+:root[data-ui-theme] .download-format-pill .format-desc {
+  color: var(--ui-muted) !important;
+}
+
+:root[data-ui-theme] .download-format-pill.is-active {
+  background: var(--ui-surface) !important;
+  border-color: var(--ui-accent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-accent) 24%, transparent) !important;
+}
+
+:root[data-ui-theme] .download-format-pill.is-active .format-name {
+  color: var(--ui-accent) !important;
+}
+
+:root[data-ui-theme] .tier-btn--free {
+  background: var(--ui-surface) !important;
+  border-color: var(--ui-border) !important;
+  color: var(--ui-ink) !important;
+  box-shadow: none !important;
+}
+
+:root[data-ui-theme] .tier-btn--free:hover,
+:root[data-ui-theme] .tier-btn--free-clean:hover {
+  border-color: var(--ui-accent) !important;
+  color: var(--ui-accent) !important;
+}
+
+/* Download Modal pricing tabs, active tier card, free wallpaper card & footer note */
+:root[data-ui-theme] .pricing-tab-card,
+:root[data-ui-theme] .pricing-tab-card.is-combo-tab {
+  background: var(--ui-surface-2) !important;
+  border-color: var(--ui-border) !important;
+  box-shadow: none !important;
+}
+
+:root[data-ui-theme] .pricing-tab-card.is-selected,
+:root[data-ui-theme] .pricing-tab-card.is-combo-tab.is-selected {
+  background: var(--ui-surface) !important;
+  border-color: var(--ui-accent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-accent) 26%, transparent) !important;
+}
+
+:root[data-ui-theme] .tab-format-name {
+  color: var(--ui-heading) !important;
+}
+
+:root[data-ui-theme] .tab-price-tag {
+  color: var(--ui-accent) !important;
+}
+
+:root[data-ui-theme] .tab-desc-text {
+  color: var(--ui-muted) !important;
+}
+
+:root[data-ui-theme] .active-tier-details-card,
+:root[data-ui-theme] .free-screen-wallpaper-box,
+:root[data-ui-theme] .download-gmail-section {
+  background: var(--ui-surface-2) !important;
+  border: 1px solid var(--ui-border) !important;
+  box-shadow: none !important;
+  color: var(--ui-ink) !important;
+}
+
+:root[data-ui-theme] .feature-item--included,
+:root[data-ui-theme] .gmail-input-label {
+  color: var(--ui-ink) !important;
+}
+
+:root[data-ui-theme] .feature-item--excluded,
+:root[data-ui-theme] .gmail-delivery-notice,
+:root[data-ui-theme] .free-wallpaper-desc--excluded {
+  color: var(--ui-muted) !important;
+}
+
+:root[data-ui-theme="light"] .tier-breakdown-col--included .tier-breakdown-heading,
+:root[data-ui-theme="light"] .feature-item--included .bullet-check,
+:root[data-ui-theme="light"] .combo-savings-tag,
+:root[data-ui-theme="medium"] .tier-breakdown-col--included .tier-breakdown-heading,
+:root[data-ui-theme="medium"] .feature-item--included .bullet-check,
+:root[data-ui-theme="medium"] .combo-savings-tag {
+  color: #15803d !important;
+  background-color: rgba(22, 163, 74, 0.1) !important;
+  border-color: rgba(22, 163, 74, 0.28) !important;
+}
+
+:root[data-ui-theme="light"] .tier-breakdown-col--included .tier-breakdown-heading,
+:root[data-ui-theme="light"] .feature-item--included .bullet-check,
+:root[data-ui-theme="medium"] .tier-breakdown-col--included .tier-breakdown-heading,
+:root[data-ui-theme="medium"] .feature-item--included .bullet-check {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+:root[data-ui-theme="light"] .tier-upgrade-notice,
+:root[data-ui-theme="medium"] .tier-upgrade-notice {
+  background: rgba(220, 38, 38, 0.08) !important;
+  border-color: rgba(220, 38, 38, 0.3) !important;
+  color: #991b1b !important;
+}
+
+:root[data-ui-theme] .unlocked-format-label {
+  color: var(--ui-ink-soft) !important;
+}
+
+:root[data-ui-theme] .unlocked-format-chip,
+:root[data-ui-theme] .unlocked-format-chip.combo-zip-chip {
+  background: var(--ui-surface) !important;
+  border: 1px solid var(--ui-border) !important;
+  color: var(--ui-ink) !important;
+  box-shadow: none !important;
+}
+
+:root[data-ui-theme] .unlocked-format-chip:hover,
+:root[data-ui-theme] .unlocked-format-chip.combo-zip-chip:hover:not(.is-active) {
+  border-color: var(--ui-accent) !important;
+  color: var(--ui-accent) !important;
+}
+
+:root[data-ui-theme] .unlocked-format-chip.is-active,
+:root[data-ui-theme] .unlocked-format-chip.combo-zip-chip.is-active {
+  background: var(--ui-accent) !important;
+  border-color: var(--ui-accent) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--ui-accent) 32%, transparent) !important;
+}
+
+:root[data-ui-theme] .active-tier-title {
+  color: var(--ui-heading) !important;
+}
+
+:root[data-ui-theme] .active-tier-price {
+  color: var(--ui-accent) !important;
+}
+
+:root[data-ui-theme] .tier-feature-bullets,
+:root[data-ui-theme] .free-wallpaper-desc,
+:root[data-ui-theme] .free-wallpaper-title {
+  color: var(--ui-ink-soft) !important;
+}
+
+:root[data-ui-theme] .tier-btn--free-clean {
+  background: var(--ui-surface) !important;
+  border: 1px solid var(--ui-border) !important;
+  color: var(--ui-ink) !important;
+}
+
+:root[data-ui-theme] .download-modal-footer p {
+  color: var(--ui-muted) !important;
+}
+
+/* Primary Export / Download CTA in Editor */
+:root[data-ui-theme] .desktop-export-btn--primary,
+:root[data-ui-theme] .mobile-controls .generate-btn {
+  background: var(--ui-cta-bg) !important;
+  border-color: transparent !important;
+  color: var(--ui-cta-ink) !important;
+  box-shadow: var(--ui-cta-shadow) !important;
+}
+
+:root[data-ui-theme] .desktop-export-btn--primary:hover:not(:disabled),
+:root[data-ui-theme] .mobile-controls .generate-btn:hover:not(:disabled) {
+  background: var(--ui-cta-bg-hover) !important;
+  color: var(--ui-cta-ink) !important;
+}
+
+/* Editor Footer & Mobile Header */
+:root[data-ui-theme] .app-footer.desktop-footer,
+:root[data-ui-theme] .desktop-footer,
+:root[data-ui-theme] .mobile-header {
+  background: var(--ui-header-bg) !important;
+  border-color: var(--ui-border) !important;
+  color: var(--ui-muted) !important;
+}
+
+:root[data-ui-theme] .desktop-footer a,
+:root[data-ui-theme] .desktop-footer .source-link {
+  color: var(--ui-accent) !important;
+}
