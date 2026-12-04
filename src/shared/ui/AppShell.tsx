@@ -769,10 +769,6 @@ export default function AppShell() {
           setAboutOpen(true);
         }}
         onCinemaToggle={() => handleToggleCinema(true)}
-        onUndo={handleUndo}
-        onRedo={handleRedo}
-        canUndo={canUndo}
-        canRedo={canRedo}
       />
       <InstallPrompt />
       {undoFeedback && (

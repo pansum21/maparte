@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { InfoIcon } from "@/shared/ui/Icons";
 import SocialLinkGroup from "@/shared/ui/SocialLinkGroup";
 import UiThemeSwitcher from "@/shared/ui/UiThemeSwitcher";
@@ -6,40 +5,12 @@ import UiThemeSwitcher from "@/shared/ui/UiThemeSwitcher";
 interface GeneralHeaderProps {
   onAboutOpen: () => void;
   onCinemaToggle?: () => void;
-  onUndo?: () => void;
-  onRedo?: () => void;
-  canUndo?: boolean;
-  canRedo?: boolean;
 }
 
 export default function GeneralHeader({
   onAboutOpen,
   onCinemaToggle,
-  onUndo,
-  onRedo,
-  canUndo = false,
-  canRedo = false,
 }: GeneralHeaderProps) {
-  const [copied, setCopied] = useState(false);
-  const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
-    } catch {
-      const input = document.createElement("input");
-      input.value = window.location.href;
-      document.body.appendChild(input);
-      input.select();
-      try {
-        document.execCommand("copy");
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 1500);
-      } finally {
-        document.body.removeChild(input);
-      }
-    }
-  };
   return (
     <header className="general-header">
       <div
@@ -69,37 +40,6 @@ export default function GeneralHeader({
 
       <div className="general-header-actions">
         <UiThemeSwitcher compact />
-        <button
-          type="button"
-          className="general-header-text-btn"
-          onClick={onUndo}
-          disabled={!canUndo}
-          aria-label="Undo (Ctrl+Z)"
-          title="Undo (Ctrl+Z)"
-          style={{ opacity: canUndo ? 1 : 0.4 }}
-        >
-          <span className="general-header-btn-label">↩ Undo</span>
-        </button>
-        <button
-          type="button"
-          className="general-header-text-btn"
-          onClick={onRedo}
-          disabled={!canRedo}
-          aria-label="Redo (Ctrl+Shift+Z)"
-          title="Redo (Ctrl+Shift+Z)"
-          style={{ opacity: canRedo ? 1 : 0.4 }}
-        >
-          <span className="general-header-btn-label">↪ Redo</span>
-        </button>
-        <button
-          type="button"
-          className="general-header-text-btn"
-          onClick={handleCopyLink}
-          aria-label="Copy link to this design"
-          title="Copy link to this design"
-        >
-          <span className="general-header-btn-label">{copied ? "✓ Copied" : "🔗 Copy link"}</span>
-        </button>
         <SocialLinkGroup variant="header" />
 
         <button
