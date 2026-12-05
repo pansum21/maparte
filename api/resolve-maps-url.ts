@@ -10,9 +10,23 @@ type ApiResponse = {
   json(body: unknown): ApiResponse;
 };
 
+declare const process: { env: Record<string, string | undefined> };
+
 const REDIRECT_LIMIT = 5;
 const RATE_LIMIT = 30;
 const RATE_WINDOW_MS = 60_000;
+
+/**
+ * Durable rate-limit store. Vercel KV and Upstash both expose the same REST
+ * protocol, so either set of variable names works. Without them the counter
+ * falls back to the per-instance Map below, which resets on every cold start.
+ */
+const KV_REST_URL =
+  process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL ?? "";
+const KV_REST_TOKEN =
+  process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN ?? "";
+const HAS_DURABLE_STORE = Boolean(KV_REST_URL && KV_REST_TOKEN);
+const DURABLE_TIMEOUT_MS = 1_500;
 const CACHE_TTL_MS = 5 * 60_000;
 const MAX_URL_LENGTH = 2_048;
 const GOOGLE_MAPS_HOSTS = new Set([
@@ -49,6 +63,55 @@ function getRequestIp(req: ApiRequest): string {
   const forwarded = req.headers?.["x-forwarded-for"];
   const value = Array.isArray(forwarded) ? forwarded[0] : forwarded;
   return typeof value === "string" ? value.split(",")[0].trim() : "unknown";
+}
+
+function rateLimitKey(ip: string, now: number): string {
+  // One counter per IP per fixed window; the key expires on its own.
+  const windowId = Math.floor(now / RATE_WINDOW_MS);
+  const safeIp = ip.replace(/[^a-zA-Z0-9:._-]/g, "_").slice(0, 64);
+  return `maparte:maps-url:rl:${safeIp}:${windowId}`;
+}
+
+/**
+ * Increments the shared counter. Returns null when the durable store is not
+ * configured or did not answer, so the caller can fall back to memory instead
+ * of failing the request open.
+ */
+async function takeDurableRateLimit(
+  ip: string,
+  now: number,
+): Promise<boolean | null> {
+  if (!HAS_DURABLE_STORE) return null;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), DURABLE_TIMEOUT_MS);
+  try {
+    const response = await fetch(`${KV_REST_URL}/pipeline`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${KV_REST_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify([
+        ["INCR", rateLimitKey(ip, now)],
+        ["EXPIRE", rateLimitKey(ip, now), "120", "NX"],
+      ]),
+      signal: controller.signal,
+    });
+    if (!response.ok) return null;
+    const payload: unknown = await response.json();
+    const count = Number(
+      Array.isArray(payload)
+        ? (payload[0] as { result?: unknown } | undefined)?.result
+        : NaN,
+    );
+    if (!Number.isFinite(count)) return null;
+    return count <= RATE_LIMIT;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 function takeRateLimit(ip: string, now: number): boolean {
@@ -141,7 +204,11 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     }
   }
 
-  if (!takeRateLimit(getRequestIp(req), now)) {
+  const requestIp = getRequestIp(req);
+  const durableAllowed = await takeDurableRateLimit(requestIp, now);
+  const allowed =
+    durableAllowed === null ? takeRateLimit(requestIp, now) : durableAllowed;
+  if (!allowed) {
     res.setHeader("Retry-After", "60");
     return res.status(429).json({ error: "Too many link lookups. Try again shortly." });
   }
